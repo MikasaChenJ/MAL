@@ -116,7 +116,7 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
     <GlassPopover from="bottom">
       <GlassPopoverTrigger aria-label="展开音乐播放器" className="island">
         <img className={playing && !save ? 'spin' : ''} src={track.cover} alt="" />
-        <span>{track.title}</span>
+        <span className="track-title">{track.title}</span>
         {playing && !save ? (
           <span className="eq">
             {[1, 2, 3, 4, 5].map((n) => (

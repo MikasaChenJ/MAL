@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Quality } from '../hooks/useQuality'
+import { gatherPage } from '../components/liquid-glass/glass-gather'
 import { CONFIG } from '../config/site'
 
 export function burst(kind: string, x = innerWidth / 2, y = innerHeight * 0.45) {
@@ -18,7 +19,6 @@ export function Scene({
 }) {
   const view = useRef<HTMLDivElement>(null)
   const particles = useRef<HTMLCanvasElement>(null)
-  const photo = useRef<HTMLImageElement>(null)
   const save = quality === 'save'
   const high = quality === 'high'
   const light = hour < 6 || hour >= 19 ? 'night' : hour >= 17 ? 'sunset' : 'day'
@@ -95,7 +95,8 @@ export function Scene({
   }, [quality, opening])
   useEffect(() => {
     if (save || opening) return
-    let previous = 0
+    let previous: PointerEvent | null = null
+    let stopRipple: (() => void) | null = null
     function move(x: number, y: number) {
       const style = view.current!.style
       style.setProperty('--x', (x / innerWidth - 0.5) * -18 + 'px')
@@ -120,29 +121,22 @@ export function Scene({
     function tap(e: PointerEvent) {
       if (!(e.target instanceof Element) || !e.target.closest('.scenery')) return
       pointer(e)
-      const node = document.createElement('div')
-      node.className = 'wave'
-      const lens = photo.current!.cloneNode() as HTMLImageElement
-      const size = 220
-      node.style.left = e.clientX - size / 2 + 'px'
-      node.style.top = e.clientY - size / 2 + 'px'
-      lens.src = photo.current!.currentSrc
-      lens.className = ''
-      lens.style.objectPosition = getComputedStyle(photo.current!).objectPosition
-      lens.style.left = size / 2 - e.clientX + 'px'
-      lens.style.top = size / 2 - e.clientY + 'px'
-      node.appendChild(lens)
-      view.current!.appendChild(node)
-      node.onanimationend = () => node.remove()
-      if (e.timeStamp - previous < 350 && previous > 0) {
+      if (!e.isPrimary || e.button !== 0) return
+      const double =
+        previous &&
+        e.timeStamp - previous.timeStamp < 350 &&
+        Math.hypot(previous.clientX - e.clientX, previous.clientY - e.clientY) < 42
+      stopRipple = gatherPage({ x: e.clientX, y: e.clientY }, { span: double ? 230 : 160, haze: 5 })
+      if (double) {
         burst('heart', e.clientX, e.clientY)
-        previous = 0
-      } else previous = e.timeStamp
+        previous = null
+      } else previous = e
     }
     window.addEventListener('pointermove', pointer)
     window.addEventListener('pointerdown', tap)
     window.addEventListener('deviceorientation', tilt)
     return () => {
+      stopRipple?.()
       window.removeEventListener('pointermove', pointer)
       window.removeEventListener('pointerdown', tap)
       window.removeEventListener('deviceorientation', tilt)
@@ -153,13 +147,7 @@ export function Scene({
       <div className={'scenery ' + light + ' ' + sky + (opening ? ' hazy' : '')} ref={view}>
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcSet={CONFIG.backgrounds.mobile} />
-          <img
-            ref={photo}
-            className="landscape"
-            src={CONFIG.backgrounds.desktop}
-            alt=""
-            draggable={false}
-          />
+          <img className="landscape" src={CONFIG.backgrounds.desktop} alt="" draggable={false} />
         </picture>
         <div className="sunlight" />
         {!save && !opening && (sky === 'snow' || sky === 'rain' || light === 'night') && (

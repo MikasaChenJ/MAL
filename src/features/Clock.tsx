@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { sweepPage } from '../components/liquid-glass/glass-sweep'
 import { Heart, ArrowLeft } from 'lucide-react'
 import { GlassCard, GlassButton, GlassCounter, GlassTabs, GlassBadge } from '../components/liquid-glass'
 import { GlassToaster, toast } from '../components/liquid-glass/glass-toast'
@@ -80,18 +81,68 @@ export function Clock({ save }: { save: boolean }) {
     }, 900)
     return () => clearTimeout(timeout)
   }, [special, date])
-  function choose(next: Mode) {
+  const hero = useRef<HTMLElement>(null)
+  const revision = useRef(0)
+  useEffect(
+    () => () => {
+      revision.current++
+    },
+    [],
+  )
+  function choose(next: Mode, source?: HTMLElement) {
+    const ticket = ++revision.current
+    if (next === mode) return
     const p = CONFIG.people.find((person) => person.key === next)
-    if (p?.key === 'linlin' && nextBirthday(p, now).today) {
-      const page = GALLERY_CONFIG.find(
-        (item) => item.pageUrl === 'archives/' + now.getFullYear() + '/index.html',
-      )
-      if (page) {
-        location.assign(page.pageUrl)
-        return
+    const page =
+      p?.key === 'linlin' && nextBirthday(p, now).today
+        ? GALLERY_CONFIG.find((item) => item.pageUrl === 'archives/' + now.getFullYear() + '/index.html')
+        : undefined
+    const change = () => {
+      if (ticket !== revision.current) return
+      revision.current++
+      if (page) location.assign(page.pageUrl)
+      else set(next)
+    }
+    const tab = options.findIndex((option) => option.value === next)
+    const control = source ?? hero.current?.querySelectorAll('.mode-tabs button')[tab]
+    if (!save && control) {
+      const box = control.getBoundingClientRect()
+      const colors =
+        next === 'linlin'
+          ? ['#865b94', '#ec90a1', '#ffcbb1', '#fffbed']
+          : ['#27527d', '#51a6c5', '#96e3dc', '#f5fbff']
+      // Keep the tab bar interactive, even if a previous transition is finishing.
+      try {
+        if (
+          sweepPage({
+            from: 'center',
+            at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+            colors,
+            work: Promise.resolve(),
+            change: () => flushSync(change),
+            tune: {
+              run: 620,
+              gather: 90,
+              wave: {
+                anticipation: 0.09,
+                travel: 0.68,
+                linger: 0.18,
+                rimFade: 0.32,
+                hairlineLinger: 0.18,
+                hairlineFade: 0.28,
+                particleLife: 0.48,
+              },
+            },
+          })
+        ) {
+          window.setTimeout(change, 1500)
+          return
+        }
+      } catch {
+        /* Interrupted view transitions must never block navigation. */
       }
     }
-    set(next)
+    change()
   }
   const subtitle = birthday?.today
     ? '今天是你的生日'
@@ -99,10 +150,15 @@ export function Clock({ save }: { save: boolean }) {
       ? '距离' + (birthday.label || '') + '生日还有'
       : '我们已经认识了'
   return (
-    <main className="hero">
+    <main className="hero" ref={hero}>
       <ClockPanel save={save}>
         {who && (
-          <GlassButton className="back" size="sm" aria-label="返回主页" onClick={() => set('together')}>
+          <GlassButton
+            className="back"
+            size="sm"
+            aria-label="返回主页"
+            onClick={(e) => choose('together', e.currentTarget)}
+          >
             <ArrowLeft />
           </GlassButton>
         )}
@@ -116,12 +172,7 @@ export function Clock({ save }: { save: boolean }) {
             'SINCE ' + dayKey(since).replaceAll('-', '.')
           )}
         </div>
-        <motion.div
-          key={mode}
-          initial={save ? false : { opacity: 0, y: 6, filter: 'blur(5px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.32 }}
-        >
+        <div key={mode}>
           <h1 className="names">
             {who ? (
               who.name
@@ -130,7 +181,7 @@ export function Clock({ save }: { save: boolean }) {
                 <GlassButton
                   className="person"
                   tint={0.25}
-                  onClick={() => choose('mikasa')}
+                  onClick={(e) => choose('mikasa', e.currentTarget)}
                   aria-label={'查看 ' + CONFIG.people[0].name + ' 的生日倒计时'}
                 >
                   {CONFIG.people[0].name}
@@ -139,7 +190,7 @@ export function Clock({ save }: { save: boolean }) {
                 <GlassButton
                   className="person"
                   tint={0.25}
-                  onClick={() => choose('linlin')}
+                  onClick={(e) => choose('linlin', e.currentTarget)}
                   aria-label={'查看 ' + CONFIG.people[1].name + ' 的生日倒计时'}
                 >
                   {CONFIG.people[1].name}
@@ -166,7 +217,7 @@ export function Clock({ save }: { save: boolean }) {
                   : '今年你有两个生日哦～'}
             </small>
           )}
-        </motion.div>
+        </div>
         <GlassTabs<Mode>
           aria-label="切换计时器"
           value={mode}
@@ -174,7 +225,7 @@ export function Clock({ save }: { save: boolean }) {
           size="lg"
           className="mode-tabs"
           highlightClassName="bg-white/80 shadow-sm"
-          onValueChange={choose}
+          onValueChange={(value) => choose(value)}
         />
       </ClockPanel>
       <GlassToaster

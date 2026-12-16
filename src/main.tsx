@@ -1,23 +1,14 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { CloudSun, CloudRain, CloudSnow, Cloud, Sun, CloudLightning, RotateCcw } from 'lucide-react'
 import {
-  CloudSun,
-  CloudRain,
-  CloudSnow,
-  Cloud,
-  Sun,
-  CloudLightning,
-  Download,
-  RotateCcw,
-} from 'lucide-react'
-import {
-  GlassActionButton,
+  GlassCard,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupText,
   GlassStyles,
 } from './components/liquid-glass'
-import { toast } from './components/liquid-glass/glass-toast'
+import { Install, useInstall } from './features/Install'
 import { Scene } from './effects/Scene'
 import { useQuality } from './hooks/useQuality'
 import { Clock } from './features/Clock'
@@ -31,7 +22,6 @@ import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import './styles/site.css'
 
-type InstallEvent = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 function App() {
   const [opening, show] = useState(() => {
     try {
@@ -46,7 +36,7 @@ function App() {
   })
   const [hour, setHour] = useState(new Date().getHours())
   const [quote, setQuote] = useState({ text: CONFIG.footer.description, from: '' })
-  const [installer, setInstaller] = useState<InstallEvent | null>(null)
+  const installer = useInstall()
   const player = usePlayer()
   const quality = useQuality()
   const save = quality === 'save'
@@ -71,24 +61,10 @@ function App() {
           })
       })
       .catch(() => {})
-    function prompt(e: Event) {
-      if (CONFIG.app.enableInstallPrompt) {
-        e.preventDefault()
-        setInstaller(e as InstallEvent)
-      }
-    }
-    function installed() {
-      setInstaller(null)
-      toast.success('已添加到主屏幕')
-    }
-    window.addEventListener('beforeinstallprompt', prompt)
-    window.addEventListener('appinstalled', installed)
     return () => {
       clearInterval(id)
       clearInterval(clock)
       document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('beforeinstallprompt', prompt)
-      window.removeEventListener('appinstalled', installed)
     }
   }, [])
   const WeatherIcon = weather.info.includes('雨')
@@ -146,26 +122,18 @@ function App() {
           <footer>
             <div className="music">
               <Player player={player} save={save} />
+              <Install {...installer} />
             </div>
-            <div className="quote" title={CONFIG.footer.description}>
+            <GlassCard
+              className="quote rounded-[24px]"
+              tint={0.58}
+              blur={10}
+              title={CONFIG.footer.description}
+            >
               <p>{quote.text}</p>
               {quote.from && <small>{quote.from}</small>}
-            </div>
+            </GlassCard>
             <div className="signature">
-              {installer && (
-                <GlassActionButton
-                  onAction={async () => {
-                    await installer.prompt()
-                    await installer.userChoice
-                    setInstaller(null)
-                  }}
-                  icon={<Download />}
-                  size="sm"
-                  pendingLabel="安装中"
-                >
-                  安装到主屏幕
-                </GlassActionButton>
-              )}
               <div title={CONFIG.footer.description}>{CONFIG.footer.copyright}</div>
             </div>
           </footer>

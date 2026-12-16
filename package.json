@@ -1,9 +1,12 @@
 {
   "name": "mal-our-days",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "type": "module",
   "scripts": {
+    "icons": "node scripts/icons.mjs",
+    "predev": "npm run icons",
+    "prebuild": "npm run icons",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/static.mjs",
     "preview": "vite preview",
@@ -16,11 +19,11 @@
     "@ui-sdk/react": "0.1.0-beta.13",
     "lucide-react": "^0.577.0",
     "lunar-javascript": "^1.7.2",
-    "motion": "^12.23.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.2.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
