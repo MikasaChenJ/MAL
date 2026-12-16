@@ -2,7 +2,7 @@
 
 一个用于记录相识时长、生日与回忆归档的轻量静态 PWA。
 
-网站采用克制的 Liquid Glass 视觉，支持阴历 / 阳历生日倒计时、回忆时间线、天气、每日一言、音乐播放器、离线访问与主屏安装。
+主站基于 React 19、TypeScript、Vite 和 Tailwind CSS 4，采用 Liquid Glass 交互，支持阴历 / 阳历生日倒计时、回忆时间线、天气、每日一言、音乐播放器、离线访问与主屏安装。
 
 线上地址：[mlforever.cn](https://mlforever.cn)
 
@@ -14,26 +14,39 @@
 - 按日期自动分组的回忆时间线。
 - 缓存优先天气：先显示缓存或默认城市，再后台更新。
 - 每日一言与可最小化音乐播放器。
-- Liquid Glass 控件、抽屉和品牌启动动画。
+- Liquid Glass 控件、可展开的时间线弹窗和品牌启动动画。
 - 响应式布局，兼容桌面、移动端和矮屏设备。
 - PWA 主屏安装、离线主页壳和版本化资源缓存。
 - `prefers-reduced-motion` 与无 `backdrop-filter` 环境降级。
 
 ## 快速开始
 
-项目不需要构建工具，使用任意静态服务器即可运行：
+使用 Node.js 24 和 npm，在仓库根目录执行以下命令。
 
 ```bash
-python3 -m http.server 8765
+npm ci
+npm run dev
 ```
 
-访问 `http://127.0.0.1:8765/`。
+开发服务器默认使用 `http://localhost:5173/`。开发模式不注册离线缓存。使用下面的命令测试生产版本。
 
-> 直接使用 `file://` 可以浏览基础页面，但 Service Worker、PWA 和部分网络功能需要 HTTP(S)。
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+打开 `http://localhost:4173/`。首次进入可滑动开启并尝试播放音乐，或点击「跳过」静音进入。当前标签页会记住选择，天气旁的回转箭头可以重播开场。点击名字或拖动下方选项切换生日，轻点背景产生水波，双击触发爱心。
+
+### 动效与性能
+
+- 使用 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass/tree/eb79ea775ff7f099145a2731c4468dc756337fbf) 的 React 组件与 WebGL2 引擎。上游文件及 MIT 授权保存在 `src/components/liquid-glass/`。动效参数和页面配色由主站组件传入。
+- 触控设备优先均衡模式。连续多次交互帧率偏低时减少粒子和自定义动画，精简模式下计时卡与进度条使用普通控件。系统减少动态效果或缺少 WebGL2 时也会降级。
+- 音频可视化依赖 Web Audio。设备倾斜视差只在浏览器已经允许传感器事件时生效，未授权时仍可通过触控或鼠标移动感受视差。
 
 ## 配置
 
-主页数据集中在 [`js/config.js`](js/config.js)。
+主页数据集中在 [`src/config/site.ts`](src/config/site.ts)。生日使用设备的本地日期，相识时长从配置指定的本地时间起算。可在 `milestones` 里补充相识天数彩蛋。
 
 ```javascript
 const CONFIG = {
@@ -57,7 +70,6 @@ const CONFIG = {
       longitude: 120.1551,
     },
     enableInstallPrompt: true,
-    timelineOpenMode: 'sheet',
     weatherCacheMinutes: 30,
     locationCacheDays: 7,
     geoIpTimeoutMs: 1200,
@@ -71,7 +83,7 @@ const CONFIG = {
 
 1. 在 `archives/<year>/` 创建独立纪念页面。
 2. 将该页面所需的图片、脚本和音乐放进同一归档目录。
-3. 在 `js/config.js` 的 `GALLERY_CONFIG` 中注册：
+3. 在 `src/config/site.ts` 的 `GALLERY_CONFIG` 中注册：
 
 ```javascript
 const GALLERY_CONFIG = [
@@ -98,20 +110,18 @@ const GALLERY_CONFIG = [
 
 ## 项目结构
 
-```text
-.
-├── archives/           # 历年独立纪念页面
-├── css/main.css        # 主站设计系统与响应式样式
-├── image/              # 背景、Logo 与 PWA 图标
-├── js/
-│   ├── components/     # 倒计时与时间线组件
-│   ├── services/       # 时间、天气和一言服务
-│   ├── config.js       # 站点配置
-│   └── main.js         # 应用控制器
-├── manifest.json       # PWA 配置
-├── sw.js               # 离线缓存策略
-└── index.html
-```
+| 位置 | 用途 |
+| --- | --- |
+| `src/main.tsx` | 主站入口、天气工具栏、每日一言与安装入口 |
+| `src/features/` | 开场、计时器、播放器与回忆时间线 |
+| `src/components/liquid-glass/` | 上游玻璃控件、光学渲染和弹簧动效 |
+| `src/effects/`、`src/hooks/` | 场景特效、性能分级 |
+| `src/services/` | 日历、计时和天气 |
+| `src/config/site.ts` | 人物、纪念日、音乐、归档与彩蛋 |
+| `src/styles/site.css` | 主站主题与响应式布局 |
+| `archives/`、`image/`、`music/` | 独立页面、图片和音频，构建时按原路径复制 |
+| `scripts/static.mjs`、`sw.js` | 生成离线资源清单、处理静态缓存和分段音频 |
+| `tests/` | 阳历、农历闰月、数字进位与纪念日回归测试 |
 
 ## 天气策略
 
@@ -133,12 +143,11 @@ PNG 图标用于 favicon、Apple Touch Icon、PWA 和播放器封面。
 
 ## 部署
 
-项目适合 GitHub Pages 或其他静态托管服务。
+发布前确认 GitHub 仓库的 Settings → Pages → Source 选择 GitHub Actions。工作流会在拉取请求中测试和构建，只有主分支推送或在主分支手动运行才会部署。使用其他静态托管服务时将 `dist/` 发布到域名根目录。
 
-1. 将仓库发布分支部署为站点根目录。
-2. 保持 `CNAME` 为 `mlforever.cn`。
-3. 使用 HTTPS 以启用 Service Worker 和 PWA 安装。
-4. 修改核心 JS/CSS 后同步更新 `index.html` 与 `sw.js` 中的资源版本。
+- 保留 `CNAME` 中的 `mlforever.cn` 并启用 HTTPS。
+- 构建脚本将清单放在站点根目录，按文件内容生成缓存版本。首次联网安装成功后主站支持离线重开，关闭旧标签页后可启用新版。在线天气、一言和归档使用的外部资源仍需网络。
+- 构建后用 `diff -r archives/2025 dist/archives/2025` 检查归档。新版主站样式与运行时代码只在主站入口加载。
 
 ## 主要依赖
 
@@ -148,6 +157,14 @@ PNG 图标用于 favicon、Apple Touch Icon、PWA 和播放器封面。
 - [Three.js](https://threejs.org/) 与 [GSAP](https://gsap.com/)：2025 归档页动画。
 
 ## 近期更新
+
+### 2026-12 · 2.0.0 Liquid Glass Edition
+
+- 将主站迁移到 React 19、TypeScript 和 Vite，保留原有照片、域名、音乐、姓名和回忆地址。
+- 接入滑动开场与波浪过渡、玻璃分段导航、数字滚轮、年份展开和胶囊播放器。
+- 加入播放进度拖动、声音频谱、光影视差、天气效果、双击爱心和纪念日提示。
+- 修正闰月生日换算。2025 年农历六月十九和闰六月十九分别对应 7 月 13 日和 8 月 12 日。
+- 新增自动化测试、构建部署工作流、按内容版本化的离线缓存与音频分段响应。保留 2025 独立归档及历史更新记录。
 
 ### 2026-06 · Brand Refresh
 
