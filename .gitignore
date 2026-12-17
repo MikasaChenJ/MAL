@@ -4,4 +4,3 @@ dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
-image/pwa-v2/

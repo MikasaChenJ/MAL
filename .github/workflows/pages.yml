@@ -21,20 +21,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: diff -r archives/2025 dist/archives/2025
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.release.outputs.page_url }}
-    concurrency: pages
-    steps:
-      - id: release
-        uses: actions/deploy-pages@v4
+      - run: diff -r assets dist/assets
+      - run: diff index.html dist/index.html
+      - run: diff sw.js dist/sw.js

@@ -9,6 +9,7 @@
     "prebuild": "npm run icons",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/static.mjs",
+    "pages": "npm run build && node scripts/pages.mjs",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },

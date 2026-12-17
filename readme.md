@@ -120,7 +120,7 @@ const GALLERY_CONFIG = [
 | `src/config/site.ts` | 人物、纪念日、音乐、归档与彩蛋 |
 | `src/styles/site.css` | 主站主题与响应式布局 |
 | `archives/`、`image/`、`music/` | 独立页面、图片和音频，构建时按原路径复制 |
-| `scripts/static.mjs`、`sw.js` | 生成离线资源清单、处理静态缓存和分段音频 |
+| `scripts/static.mjs`、`scripts/sw.js` | 生成离线资源清单、处理静态缓存和分段音频 |
 | `tests/` | 阳历、农历闰月、数字进位与纪念日回归测试 |
 
 ## 天气策略
@@ -143,7 +143,7 @@ PNG 图标用于 favicon、Apple Touch Icon、PWA 和播放器封面。
 
 ## 部署
 
-发布前确认 GitHub 仓库的 Settings → Pages → Source 选择 GitHub Actions。工作流会在拉取请求中测试和构建，只有主分支推送或在主分支手动运行才会部署。使用其他静态托管服务时将 `dist/` 发布到域名根目录。
+GitHub Pages 从 `main` 根目录发布。修改主站时编辑 `src/`、`scripts/index.html` 和 `scripts/sw.js`。发布前执行 `npm ci`、`npm test`、`npm run pages`，将更新后的根目录 `index.html`、`sw.js`、`assets/`、`image/pwa-v2/` 和授权文件随源码一起提交。GitHub Actions 负责测试和构建检查。其他静态托管可以直接使用 `dist/`。
 
 - 保留 `CNAME` 中的 `mlforever.cn` 并启用 HTTPS。
 - 构建脚本将清单放在站点根目录，按文件内容生成缓存版本。首次联网安装成功后主站支持离线重开，关闭旧标签页后可启用新版。在线天气、一言和归档使用的外部资源仍需网络。

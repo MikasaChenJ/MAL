@@ -9,7 +9,7 @@ const files = (await readdir('dist', { recursive: true, withFileTypes: true }))
   .sort()
 const hash = createHash('sha256')
 for (const file of files) hash.update(file).update(await readFile('dist' + file))
-const sw = await readFile('sw.js', 'utf8')
+const sw = await readFile('scripts/sw.js', 'utf8')
 const version = hash.update(sw).digest('hex').slice(0, 16)
 const paths = files
   .filter((p) => !p.endsWith('.woff') && !p.match(/\/(CNAME|liquid-glass-LICENSE.txt)$/))
