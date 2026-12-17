@@ -53,7 +53,7 @@ function App() {
       toast.info('风景设置仅在本次打开时生效')
     }
   }
-  const [quote, setQuote] = useState({ text: CONFIG.footer.description, from: '' })
+  const [quote, setQuote] = useState({ text: '', from: '' })
   const installer = useInstall()
   const player = usePlayer()
   const quality = useQuality()
@@ -148,15 +148,12 @@ function App() {
             onWish={() => wish(true)}
           />
           <footer>
-            <GlassCard
-              className="quote rounded-[24px]"
-              tint={0.58}
-              blur={10}
-              title={CONFIG.footer.description}
-            >
-              <p>{quote.text}</p>
-              {quote.from && <small>{quote.from}</small>}
-            </GlassCard>
+            {quote.text && (
+              <GlassCard className="quote rounded-[24px]" tint={0.58} blur={10}>
+                <p>{quote.text}</p>
+                {quote.from && <small>{quote.from}</small>}
+              </GlassCard>
+            )}
             <Dock save={save} night={scene.light === 'night'}>
               <Timeline save={save} />
               <Player player={player} save={save} />
@@ -164,7 +161,10 @@ function App() {
               <ScenerySettings save={save} prefs={prefs} change={changeScene} scene={scene} />
             </Dock>
             <div className="signature">
-              <div title={CONFIG.footer.description}>{CONFIG.footer.copyright}</div>
+              <p className="gift-line" lang="en">
+                {CONFIG.footer.description}
+              </p>
+              <div>{CONFIG.footer.copyright}</div>
             </div>
           </footer>
         </>

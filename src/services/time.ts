@@ -28,6 +28,11 @@ export function nextBirthday(p: Person, now: Date) {
     passedAll: target.date.getFullYear() > now.getFullYear(),
   }
 }
+// Both clocks use the same wall-clock second, including the last second before midnight.
+export function clockTick(timestamp: number, previous?: number) {
+  const at = timestamp - (timestamp % 1000)
+  return { now: new Date(at), roll: previous === at - 1000 }
+}
 export function splitTime(ms: number) {
   const t = Math.max(0, Math.floor(ms / 1000))
   return [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60]

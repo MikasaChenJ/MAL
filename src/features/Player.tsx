@@ -19,6 +19,9 @@ const playlist = CONFIG.music.playlist
 function time(t: number) {
   return Math.floor(t / 60) + ':' + pad(Math.floor(t % 60))
 }
+function trackLength(audio: HTMLAudioElement) {
+  return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0
+}
 export function usePlayer() {
   const [audio] = useState(() => {
     const a = new Audio()
@@ -79,16 +82,16 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
   const [open, setOpen] = useState(false)
   const pull = usePullDown(() => setOpen(false))
   const [now, setNow] = useState(audio.currentTime)
-  const [total, duration] = useState(audio.duration || 0)
+  const [total, setTotal] = useState(() => trackLength(audio))
   useEffect(() => {
     const update = () => {
       setNow(audio.currentTime)
-      duration(audio.duration || 0)
+      setTotal(trackLength(audio))
     }
     update()
-    audio.ontimeupdate = audio.ondurationchange = update
+    audio.ontimeupdate = audio.onloadedmetadata = audio.ondurationchange = audio.onemptied = update
     return () => {
-      audio.ontimeupdate = audio.ondurationchange = null
+      audio.ontimeupdate = audio.onloadedmetadata = audio.ondurationchange = audio.onemptied = null
     }
   }, [audio])
   useEffect(() => {
@@ -114,7 +117,10 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
     }
   }, [playing, save])
   function seek(t: number) {
-    if (total > 0) audio.currentTime = Math.min(t, total)
+    if (!total) return
+    const position = Math.max(0, Math.min(t, total))
+    setNow(position)
+    audio.currentTime = position
   }
   return (
     <GlassPopover from="bottom" open={open} onOpenChange={setOpen}>
@@ -152,8 +158,9 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
           </GlassPopoverClose>
         </div>
         <div className="progress">
-          {save ? (
+          {save || !total ? (
             <input
+              disabled={!total}
               aria-label="播放进度"
               type="range"
               min="0"
@@ -168,7 +175,7 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
               label="播放进度"
               color="#397691"
               min={0}
-              max={total || 1}
+              max={total}
               value={now}
               onChange={seek}
               step={0.1}
@@ -179,7 +186,7 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
           )}
           <div>
             <span>{time(now)}</span>
-            <span>{time(total)}</span>
+            <span>{total ? time(total) : '--:--'}</span>
           </div>
         </div>
         <GlassButtonGroup className="controls" aria-label="音乐控制" size="lg">

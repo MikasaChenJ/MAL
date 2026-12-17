@@ -1,16 +1,17 @@
 // scripts/static.mjs fills the manifest after Vite has hashed the assets.
-const version = 'mal-static-aba6c89590df5caa'
-const files = ["./archives/2025/birthday.css","./archives/2025/birthday.js","./archives/2025/index.html","./archives/2025/onelastkiss.MP3","./archives/2025/text.png","./assets/cormorant-garamond-latin-500-italic-Y14P-dkT.woff2","./assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2","./assets/glass-BMCGIAsS.js","./assets/index-BZ4uBTHw.js","./assets/index-DjkkmWmN.css","./assets/lunar-BMEgDwEB.js","./assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","./assets/manrope-greek-wght-normal-DYTlBpHj.woff2","./assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","./assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","./assets/react-iatO0Ots.js","./assets/vendor-CRDs0hyQ.js","./assets/vendor-DhxISxaX.css","./image/apple-touch-icon.png","./image/favicon.png","./image/icon-192.png","./image/icon-512.png","./image/icon-maskable-512.png","./image/logo-legacy.png","./image/logo.png","./image/m.jpg","./image/mal-app-icon.svg","./image/mal-mark.svg","./image/mal-maskable.svg","./image/pc.jpg","./image/pwa-v2/apple-touch-icon.png","./image/pwa-v2/favicon.png","./image/pwa-v2/icon-192.png","./image/pwa-v2/icon-512.png","./image/pwa-v2/icon-maskable-512.png","./index.html","./manifest.json","./music/onelastkiss.mp3"]
+const version = 'mal-static-5fc5347024d82d4d'
+const files = ["./archives/2025/birthday.css","./archives/2025/birthday.js","./archives/2025/index.html","./archives/2025/onelastkiss.MP3","./archives/2025/text.png","./assets/cormorant-garamond-latin-500-italic-Y14P-dkT.woff2","./assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2","./assets/glass-C4JkLRH-.js","./assets/index-CS-nJhSc.css","./assets/index-DVZYX5W8.js","./assets/lunar-BMEgDwEB.js","./assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","./assets/manrope-greek-wght-normal-DYTlBpHj.woff2","./assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","./assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","./assets/react-iatO0Ots.js","./assets/vendor-CRDs0hyQ.js","./assets/vendor-DhxISxaX.css","./image/apple-touch-icon.png","./image/favicon.png","./image/icon-192.png","./image/icon-512.png","./image/icon-maskable-512.png","./image/logo-legacy.png","./image/logo.png","./image/m.jpg","./image/mal-app-icon.svg","./image/mal-mark.svg","./image/mal-maskable.svg","./image/pc.jpg","./image/pwa-v2/apple-touch-icon.png","./image/pwa-v2/favicon.png","./image/pwa-v2/icon-192.png","./image/pwa-v2/icon-512.png","./image/pwa-v2/icon-maskable-512.png","./index.html","./manifest.json","./music/onelastkiss.m4a"]
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) => cache.addAll(files)))
 })
+// Let the next navigation take control. Switching an active audio stream from
+// network to cached byte ranges can cause a media read error during a seek.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
         if (/^mal-(static|runtime)-/.test(key) && key !== version) await caches.delete(key)
       }
-      await self.clients.claim()
     })(),
   )
 })

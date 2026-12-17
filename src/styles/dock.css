@@ -13,6 +13,7 @@ footer .quote {
   text-wrap: balance;
 }
 .dock {
+  grid-column: 2;
   --glass-tint: #f0f8fc;
   --dock-ink: #132e43;
   --step: 72px;
@@ -388,7 +389,7 @@ footer .quote {
     gap: 6px;
   }
   .hero {
-    padding: 10px 0;
+    padding: 8px 0 max(44px, calc(env(safe-area-inset-bottom) + 38px));
   }
   .hero .clock {
     width: min(370px, 60vw);
@@ -400,5 +401,17 @@ footer .quote {
     padding: 0 6px;
     font-size: 12px;
     gap: 4px;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .hero .clock {
+    padding-block: 8px;
+  }
+  .clock .names {
+    font-size: 12cqi;
+    margin: 4px 0 6px;
+  }
+  .clock .digits {
+    margin: 6px 0 10px;
   }
 }

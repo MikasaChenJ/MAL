@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { sweepPage } from '../components/liquid-glass/glass-sweep'
 import { Heart, ArrowLeft } from 'lucide-react'
-import { GlassCard, GlassButton, GlassCounter, GlassTabs, GlassBadge } from '../components/liquid-glass'
+import { GlassCard, GlassButton, GlassTabs, GlassBadge } from '../components/liquid-glass'
 import { GlassToaster, toast } from '../components/liquid-glass/glass-toast'
 import { CONFIG, GALLERY_CONFIG, type Mode } from '../config/site'
-import { dayKey, nextBirthday, occasion, pad, since, splitTime } from '../services/time'
+import { clockTick, dayKey, nextBirthday, occasion, pad, since, splitTime } from '../services/time'
 import { useClockSwipe } from '../hooks/useSwipe'
 import { Meteor } from '../effects/Meteor'
 import { burst } from '../effects/Scene'
@@ -24,24 +24,42 @@ const optics = {
   light: 0.28,
   refraction: 1.15,
 }
-const formats = [{ useGrouping: false }, { minimumIntegerDigits: 2 }] as const
 
-function Digits({ ms, save }: { ms: number; save: boolean }) {
+const digitsFor = (n: number, unit: number) => (unit ? pad(n) : String(n))
+
+function Digits({ ms, down, roll }: { ms: number; down: boolean; roll: boolean }) {
+  // A newly selected clock has no previous tick to animate from.
+  const [initial] = useState(ms)
   const values = splitTime(ms)
+  const previous = roll && ms !== initial ? splitTime(ms + (down ? 1000 : -1000)) : values
   return (
-    <div className="digits" role="timer" aria-label={values.map((n, i) => n + labels[i]).join(' ')}>
-      {values.map((n, i) => (
-        <div aria-hidden="true" className="unit" key={i}>
-          <div className="numeral">
-            {save ? (
-              <span>{i ? pad(n) : n}</span>
-            ) : (
-              <GlassCounter value={n} format={formats[i ? 1 : 0]} locales="en-US" />
-            )}
+    <div
+      className="digits"
+      role="timer"
+      data-down={down || undefined}
+      aria-label={values.map((n, i) => n + labels[i]).join(' ')}
+    >
+      {values.map((n, i) => {
+        const before = digitsFor(previous[i], i)
+        const after = digitsFor(n, i)
+        return (
+          <div aria-hidden="true" className="unit" key={i}>
+            <div className="numeral">
+              {Array.from(after, (digit, j) => {
+                const old = before.at(j - after.length)
+                return (
+                  <span className="clock-cell" key={after.length - j}>
+                    <span key={digit} data-from={old !== digit ? old : undefined}>
+                      {digit}
+                    </span>
+                  </span>
+                )
+              })}
+            </div>
+            <span className="unit-label">{labels[i]}</span>
           </div>
-          <span className="unit-label">{labels[i]}</span>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -57,20 +75,25 @@ export function Clock({
   onWish: () => void
 }) {
   const [mode, set] = useState<Mode>('together')
-  const [now, tick] = useState(() => new Date())
+  const [{ now, roll }, tick] = useState(() => clockTick(Date.now()))
   useEffect(() => {
     let id: number
-    function update() {
+    function update(resume = false) {
       clearTimeout(id)
       if (document.hidden) return
-      tick(new Date())
-      id = window.setTimeout(update, 1010 - (Date.now() % 1000))
+      const timestamp = Date.now()
+      tick((last) => clockTick(timestamp, resume ? undefined : +last.now))
+      // Re-align every tick. A late frame must never start a queue of missed animations.
+      id = window.setTimeout(update, 1000 - (timestamp % 1000))
     }
-    update()
-    document.addEventListener('visibilitychange', update)
+    const sync = () => update(true)
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    window.addEventListener('pageshow', sync)
     return () => {
       clearTimeout(id)
-      document.removeEventListener('visibilitychange', update)
+      document.removeEventListener('visibilitychange', sync)
+      window.removeEventListener('pageshow', sync)
     }
   }, [])
   const date = dayKey(now)
@@ -223,7 +246,11 @@ export function Clock({
                 : '祝 ' + who?.name + ' 生日快乐~🎂'}
             </div>
           ) : (
-            <Digits save={save} ms={birthday ? +birthday.date - +now : +now - +since} />
+            <Digits
+              roll={roll}
+              down={!!birthday}
+              ms={birthday ? +birthday.date - +now : +now - +since}
+            />
           )}
           {birthday?.double && (
             <small className="leap">

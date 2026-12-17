@@ -4,13 +4,14 @@ const files = [/*__FILES__*/]
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) => cache.addAll(files)))
 })
+// Let the next navigation take control. Switching an active audio stream from
+// network to cached byte ranges can cause a media read error during a seek.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
         if (/^mal-(static|runtime)-/.test(key) && key !== version) await caches.delete(key)
       }
-      await self.clients.claim()
     })(),
   )
 })
