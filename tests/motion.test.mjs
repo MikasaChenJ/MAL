@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { inclination, pull } from '../src/services/motion.ts'
+import { inclination, pull, recoil } from '../src/services/motion.ts'
 import { occasion, since } from '../src/services/time.ts'
 
 test('重力感应以初始握持角度为零点，横屏转换坐标并限制偏移', () => {
@@ -39,4 +39,12 @@ test('周年画面保留两人的名字，生日优先于天数彩蛋', () => {
   assert.equal(anniversary.title, '相识 2 周年')
   assert.match(anniversary.caption, /Mikasa.*♥.*琳琳/)
   assert.equal(occasion(new Date(2027, 3, 11), 888).celebration, undefined)
+})
+
+test('松手时连续回弹，越过中心后在 480 毫秒内归位', () => {
+  assert.equal(recoil(0), 1)
+  assert.ok(recoil(65) > 0 && recoil(65) < 1)
+  assert.ok(recoil(150) < 0)
+  assert.equal(recoil(480), 0)
+  assert.equal(recoil(1000), 0)
 })

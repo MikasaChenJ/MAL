@@ -295,13 +295,13 @@
     touch-action: pinch-zoom;
     user-select: none;
     -webkit-user-select: none;
+    transform: translate(var(--parallax-x, 0px), var(--parallax-y, 0px));
     translate: var(--tx, 0px) var(--ty, 0px);
-    transition: translate 0.48s cubic-bezier(0.18, 1.55, 0.35, 1);
+    transition: none;
     cursor: grab;
   }
   .hero .clock[data-dragging] {
     cursor: grabbing;
-    transition: none;
   }
 }
 .hero .clock:after {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { followGlass } from '../components/liquid-glass'
-import { clampAxis, inclination, pull, type Attitude } from '../services/motion'
+import { clampAxis, inclination, pull, recoil, type Attitude } from '../services/motion'
 import { toast } from '../components/liquid-glass/glass-toast'
 
 type Sensor = typeof DeviceOrientationEvent & {
@@ -57,6 +57,7 @@ export function useDepth(save: boolean, tilt: Tilt) {
     setStrength(0)
     if (reduced || !card || !scene) return
     let anchor: Attitude | undefined
+    let released = -Infinity
     let timer = 0,
       frame = 0,
       last = 0,
@@ -75,14 +76,18 @@ export function useDepth(save: boolean, tilt: Tilt) {
       last = t
       px += (x - px) * step
       py += (y - py) * step
-      const shiftX = pull(dx, Math.min(30, innerWidth * 0.034))
-      const shiftY = pull(dy, Math.min(24, innerHeight * 0.032))
+      const bounce = drag ? 1 : recoil(t - released)
+      const shiftX = pull(dx, Math.min(30, innerWidth * 0.034)) * bounce
+      const shiftY = pull(dy, Math.min(24, innerHeight * 0.032)) * bounce
       scene.style.setProperty('--x', -px * Math.min(10, innerWidth * 0.014) + 'px')
       scene.style.setProperty('--y', -py * Math.min(9, innerHeight * 0.014) + 'px')
       scene.style.setProperty('--near-x', px * 14 + shiftX * 0.35 + 'px')
       scene.style.setProperty('--near-y', py * 11 + shiftY * 0.35 + 'px')
-      card.style.setProperty('--tx', px * 3 + shiftX + 'px')
-      card.style.setProperty('--ty', py * 3 + shiftY + 'px')
+      // A moving highlight must not retarget the spring while the card settles.
+      card.style.setProperty('--parallax-x', px * 3 + 'px')
+      card.style.setProperty('--parallax-y', py * 3 + 'px')
+      card.style.setProperty('--tx', shiftX + 'px')
+      card.style.setProperty('--ty', shiftY + 'px')
       card.style.setProperty('--lx', 50 + clampAxis(px + shiftX / 45) * 50 + '%')
       card.style.setProperty('--ly', 50 + clampAxis(py + shiftY / 34) * 50 + '%')
       const next = Math.round(
@@ -93,7 +98,8 @@ export function useDepth(save: boolean, tilt: Tilt) {
         setStrength(next)
       }
       if (!save) followGlass(card)
-      if (Math.abs(x - px) + Math.abs(y - py) > 0.004) frame = requestAnimationFrame(paint)
+      if ((!drag && t - released < 480) || Math.abs(x - px) + Math.abs(y - py) > 0.004)
+        frame = requestAnimationFrame(paint)
     }
     function schedule() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(paint)
@@ -112,6 +118,7 @@ export function useDepth(save: boolean, tilt: Tilt) {
         (e.pointerType === 'touch' && (e.clientX < 24 || e.clientX > innerWidth - 24))
       )
         return
+      dx = dy = 0
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId }
       card.setPointerCapture(e.pointerId)
     }
@@ -132,7 +139,7 @@ export function useDepth(save: boolean, tilt: Tilt) {
       if (!drag || (e && e.pointerId !== drag.id)) return
       drag = undefined
       card?.removeAttribute('data-dragging')
-      dx = dy = 0
+      released = dx || dy ? performance.now() : -Infinity
       if (e?.pointerType !== 'mouse') x = y = 0
       schedule()
     }
@@ -184,7 +191,8 @@ export function useDepth(save: boolean, tilt: Tilt) {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       card.removeAttribute('data-dragging')
-      for (const name of ['--tx', '--ty', '--lx', '--ly']) card.style.removeProperty(name)
+      for (const name of ['--tx', '--ty', '--lx', '--ly', '--parallax-x', '--parallax-y'])
+        card.style.removeProperty(name)
       for (const name of ['--x', '--y', '--near-x', '--near-y']) scene.style.removeProperty(name)
       window.removeEventListener('deviceorientation', orient)
       window.removeEventListener('pointerdown', begin)

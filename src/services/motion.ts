@@ -18,3 +18,10 @@ export function inclination(origin: Attitude, reading: Attitude): Axes {
 export function pull(distance: number, limit: number) {
   return limit * Math.tanh(distance / (limit * 2.4))
 }
+
+// Damped return in real time. A busy frame skips ahead instead of delaying the next one.
+export function recoil(ms: number) {
+  if (ms >= 480) return 0
+  const t = Math.max(0, ms) / 480
+  return Math.exp(-6.5 * t) * (Math.cos(10 * t) + 0.65 * Math.sin(10 * t))
+}
