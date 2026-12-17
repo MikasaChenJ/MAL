@@ -15,6 +15,7 @@ import { Wish } from './features/Wish'
 import { toast } from './components/liquid-glass/glass-toast'
 import { Install, useInstall } from './features/Install'
 import { Scene } from './effects/Scene'
+import { useTilt } from './hooks/useDepth'
 import { useQuality } from './hooks/useQuality'
 import { Clock } from './features/Clock'
 import { Timeline } from './features/Timeline'
@@ -57,6 +58,7 @@ function App() {
   const installer = useInstall()
   const player = usePlayer()
   const quality = useQuality()
+  const tilt = useTilt()
   const save = quality === 'save'
   useEffect(() => {
     const refresh = () => {
@@ -142,6 +144,7 @@ function App() {
             </div>
           </header>
           <Clock
+            tilt={tilt}
             save={save}
             night={scene.light === 'night'}
             wishing={wishing}
@@ -158,7 +161,13 @@ function App() {
               <Timeline save={save} />
               <Player player={player} save={save} />
               <Wish open={wishing} set={wish} />
-              <ScenerySettings save={save} prefs={prefs} change={changeScene} scene={scene} />
+              <ScenerySettings
+                tilt={tilt}
+                save={save}
+                prefs={prefs}
+                change={changeScene}
+                scene={scene}
+              />
             </Dock>
             <div className="signature">
               <p className="gift-line" lang="en">

@@ -53,6 +53,12 @@ export const GALLERY_CONFIG = [
     pageUrl: 'archives/2025/index.html',
   },
 ]
-export const milestones: Record<number, string> = { 520: '520 天 · 我爱你', 1314: '1314 天 · 一生一世' }
+export const milestones: Record<number, string> = {
+  520: '520 天 · 我爱你',
+  666: '666 天 · 一路有你',
+  888: '888 天 · 好事成双',
+  1000: '1000 天 · 一千个日夜',
+  1314: '1314 天 · 一生一世',
+}
 export type Person = (typeof CONFIG.people)[number]
 export type Mode = 'together' | Person['key']

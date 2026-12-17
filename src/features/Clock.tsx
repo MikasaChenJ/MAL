@@ -8,6 +8,8 @@ import { CONFIG, GALLERY_CONFIG, type Mode } from '../config/site'
 import { clockTick, dayKey, nextBirthday, occasion, pad, since, splitTime } from '../services/time'
 import { useClockSwipe } from '../hooks/useSwipe'
 import { Meteor } from '../effects/Meteor'
+import { useDepth, type Tilt } from '../hooks/useDepth'
+import { illuminate } from '../effects/Starlight'
 import { burst } from '../effects/Scene'
 
 const options = [
@@ -64,11 +66,13 @@ function Digits({ ms, down, roll }: { ms: number; down: boolean; roll: boolean }
   )
 }
 export function Clock({
+  tilt,
   save,
   night,
   wishing,
   onWish,
 }: {
+  tilt: Tilt
   save: boolean
   night: boolean
   wishing: boolean
@@ -103,13 +107,16 @@ export function Clock({
   const birthday = useMemo(() => who && nextBirthday(who, now), [date, who])
   useEffect(() => {
     if (!special) return
-    const key = 'mal.special.' + date + special.message
+    const key = 'mal.special.' + (special.celebration ? '' : date) + special.message
     try {
       if (sessionStorage.getItem(key)) return
     } catch {}
     const timeout = setTimeout(() => {
-      toast.success(special.message)
-      if (special.kind !== 'reminder') burst(special.kind)
+      if (special.celebration) illuminate(special.celebration)
+      else {
+        toast.success(special.message)
+        if (special.kind !== 'reminder') burst(special.kind)
+      }
       try {
         sessionStorage.setItem(key, '1')
       } catch {}
@@ -191,7 +198,7 @@ export function Clock({
   return (
     <main className="hero" ref={hero}>
       {night && !wishing && !save && <Meteor onWish={onWish} />}
-      <ClockPanel save={save} night={night}>
+      <ClockPanel tilt={tilt} save={save} night={night}>
         {who && (
           <GlassButton
             className="back"
@@ -285,19 +292,31 @@ export function Clock({
 }
 
 function ClockPanel({
+  tilt,
   save,
   night,
   children,
 }: {
+  tilt: Tilt
   save: boolean
   night: boolean
   children: React.ReactNode
 }) {
+  const strength = useDepth(save, tilt)
+  const lens = useMemo(
+    () => ({
+      ...optics,
+      refraction: optics.refraction + strength * 0.038,
+      dispersion: optics.dispersion + strength * 0.018,
+      light: optics.light + strength * 0.026,
+    }),
+    [strength],
+  )
   const className = 'clock rounded-[42px]'
   return save ? (
     <div className={className}>{children}</div>
   ) : (
-    <GlassCard className={className} tint={night ? 0.78 : 0.54} optics={optics} blur={11}>
+    <GlassCard className={className} tint={night ? 0.78 : 0.54} optics={lens} blur={11}>
       {children}
     </GlassCard>
   )

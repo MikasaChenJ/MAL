@@ -31,10 +31,12 @@ export function useClockSwipe(move: (step: number) => void) {
       start = undefined
     }
     window.addEventListener('touchstart', begin, { passive: true })
+    window.addEventListener('mal-sky', cancel)
     window.addEventListener('touchend', end)
     window.addEventListener('touchcancel', cancel)
     return () => {
       window.removeEventListener('touchstart', begin)
+      window.removeEventListener('mal-sky', cancel)
       window.removeEventListener('touchend', end)
       window.removeEventListener('touchcancel', cancel)
     }

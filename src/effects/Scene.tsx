@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Quality } from '../hooks/useQuality'
 import { gatherPage } from '../components/liquid-glass/glass-gather'
 import type { Scenery } from '../services/scenery'
+import { Starlight, illuminate } from './Starlight'
 import { CONFIG } from '../config/site'
 
 export function burst(kind: string, x = innerWidth / 2, y = innerHeight * 0.45) {
@@ -95,47 +96,38 @@ export function Scene({
     }
   }, [quality, opening])
   useEffect(() => {
-    if (save || opening) return
+    if (opening) return
+    const sky = view.current!
     let previous: PointerEvent | null = null
     let stopRipple: (() => void) | null = null
-    function move(x: number, y: number) {
-      const style = view.current!.style
-      style.setProperty('--x', (x / innerWidth - 0.5) * -18 + 'px')
-      style.setProperty('--y', (y / innerHeight - 0.5) * -15 + 'px')
-      const clock = document.querySelector<HTMLElement>('.clock')
-      if (clock) {
-        const box = clock.getBoundingClientRect()
-        clock.style.setProperty('--lx', x - box.x + 'px')
-        clock.style.setProperty('--ly', y - box.y + 'px')
+    let timer = 0
+    let down: { x: number; y: number; id: number } | null = null
+    function cancel() {
+      clearTimeout(timer)
+      down = null
+    }
+    function remember(e: PointerEvent) {
+      cancel()
+      if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || !sky.contains(e.target))
+        return
+      down = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      if (light === 'night') {
+        timer = window.setTimeout(() => {
+          previous = null
+          cancel()
+          illuminate({ title: CONFIG.people.map((p) => p.name).join(' ♥ '), tone: 'rose' })
+        }, 650)
       }
     }
-    function pointer(e: PointerEvent) {
-      move(e.clientX, e.clientY)
-    }
-    function tilt(e: DeviceOrientationEvent) {
-      if (e.gamma != null && e.beta != null)
-        move(
-          innerWidth * (0.5 + Math.max(-0.5, Math.min(0.5, e.gamma / 45))),
-          innerHeight * (0.5 + Math.max(-0.5, Math.min(0.5, (e.beta - 40) / 60))),
-        )
-    }
-    let down: { x: number; y: number } | null = null
-    function remember(e: PointerEvent) {
-      down =
-        e.isPrimary && e.target instanceof Element && e.target.closest('.scenery')
-          ? { x: e.clientX, y: e.clientY }
-          : null
+    function move(e: PointerEvent) {
+      if (down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12)
+        cancel()
     }
     function tap(e: PointerEvent) {
-      if (
-        !(e.target instanceof Element) ||
-        !e.target.closest('.scenery') ||
-        !down ||
-        Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12
-      )
-        return
-      pointer(e)
-      if (!e.isPrimary || e.button !== 0) return
+      move(e)
+      const valid = down?.id === e.pointerId
+      cancel()
+      if (save || !valid || !(e.target instanceof Element) || !sky.contains(e.target)) return
       const double =
         previous &&
         e.timeStamp - previous.timeStamp < 350 &&
@@ -146,23 +138,31 @@ export function Scene({
         previous = null
       } else previous = e
     }
-    window.addEventListener('pointermove', pointer)
     window.addEventListener('pointerdown', remember)
+    window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', tap)
-    window.addEventListener('deviceorientation', tilt)
+    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('blur', cancel)
+    document.addEventListener('visibilitychange', cancel)
     return () => {
+      cancel()
       stopRipple?.()
-      window.removeEventListener('pointermove', pointer)
       window.removeEventListener('pointerdown', remember)
+      window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', tap)
-      window.removeEventListener('deviceorientation', tilt)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('blur', cancel)
+      document.removeEventListener('visibilitychange', cancel)
     }
-  }, [save, opening])
+  }, [save, opening, light])
   return (
     <>
       <div
         className={'scenery ' + light + ' ' + season + ' ' + sky + (opening ? ' hazy' : '')}
         ref={view}
+        onContextMenu={(event) => {
+          if (light === 'night') event.preventDefault()
+        }}
       >
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcSet={CONFIG.backgrounds.mobile} />
@@ -174,6 +174,7 @@ export function Scene({
           <Drift kind={sky === 'snow' || sky === 'rain' ? sky : season} high={high} />
         )}
       </div>
+      {!opening && <Starlight still={save} />}
       <canvas ref={particles} aria-hidden className="particles" />
     </>
   )

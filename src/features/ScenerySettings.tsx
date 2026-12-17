@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { CONFIG } from '../config/site'
 import { Drift } from '../effects/Scene'
 import { X } from 'lucide-react'
-import { GlassTabs } from '../components/liquid-glass'
+import type { Tilt } from '../hooks/useDepth'
+import { GlassButton, GlassTabs } from '../components/liquid-glass'
 import {
   GlassDialog,
   GlassDialogContent,
@@ -23,11 +24,13 @@ const lightOptions = options(lights),
 const effects = { spring: '樱花', summer: '流萤', autumn: '枫叶', winter: '飘雪' }
 export function ScenerySettings({
   save,
+  tilt,
   prefs,
   scene,
   change,
 }: {
   save: boolean
+  tilt: Tilt
   prefs: Preferences
   scene: Scenery
   change: (next: Preferences) => void
@@ -78,6 +81,16 @@ export function ScenerySettings({
               onValueChange={(season) => change({ ...prefs, season })}
             />
           </div>
+          {tilt.supported && (
+            <GlassButton
+              className="tilt-toggle"
+              aria-pressed={tilt.enabled}
+              disabled={tilt.pending}
+              onClick={tilt.toggle}
+            >
+              {tilt.pending ? '等待授权…' : tilt.enabled ? '关闭重力感应' : '开启重力感应'}
+            </GlassButton>
+          )}
           <GlassDialogDescription>
             自动模式跟随设备时间和月份。夜晚，轻点流星就能许愿。
           </GlassDialogDescription>
