@@ -6,6 +6,8 @@ import { GlassCard, GlassButton, GlassCounter, GlassTabs, GlassBadge } from '../
 import { GlassToaster, toast } from '../components/liquid-glass/glass-toast'
 import { CONFIG, GALLERY_CONFIG, type Mode } from '../config/site'
 import { dayKey, nextBirthday, occasion, pad, since, splitTime } from '../services/time'
+import { useClockSwipe } from '../hooks/useSwipe'
+import { Meteor } from '../effects/Meteor'
 import { burst } from '../effects/Scene'
 
 const options = [
@@ -43,7 +45,17 @@ function Digits({ ms, save }: { ms: number; save: boolean }) {
     </div>
   )
 }
-export function Clock({ save }: { save: boolean }) {
+export function Clock({
+  save,
+  night,
+  wishing,
+  onWish,
+}: {
+  save: boolean
+  night: boolean
+  wishing: boolean
+  onWish: () => void
+}) {
   const [mode, set] = useState<Mode>('together')
   const [now, tick] = useState(() => new Date())
   useEffect(() => {
@@ -144,6 +156,10 @@ export function Clock({ save }: { save: boolean }) {
     }
     change()
   }
+  useClockSwipe((step) => {
+    const i = options.findIndex((o) => o.value === mode)
+    choose(options[(i + step + options.length) % options.length].value)
+  })
   const subtitle = birthday?.today
     ? '今天是你的生日'
     : birthday
@@ -151,7 +167,8 @@ export function Clock({ save }: { save: boolean }) {
       : '我们已经认识了'
   return (
     <main className="hero" ref={hero}>
-      <ClockPanel save={save}>
+      {night && !wishing && !save && <Meteor onWish={onWish} />}
+      <ClockPanel save={save} night={night}>
         {who && (
           <GlassButton
             className="back"
@@ -240,12 +257,20 @@ export function Clock({ save }: { save: boolean }) {
   )
 }
 
-function ClockPanel({ save, children }: { save: boolean; children: React.ReactNode }) {
+function ClockPanel({
+  save,
+  night,
+  children,
+}: {
+  save: boolean
+  night: boolean
+  children: React.ReactNode
+}) {
   const className = 'clock rounded-[42px]'
   return save ? (
     <div className={className}>{children}</div>
   ) : (
-    <GlassCard className={className} tint={0.54} optics={optics} blur={11}>
+    <GlassCard className={className} tint={night ? 0.78 : 0.54} optics={optics} blur={11}>
       {children}
     </GlassCard>
   )

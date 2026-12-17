@@ -1,5 +1,6 @@
+import { usePullDown } from '../hooks/useSwipe'
 import { useState, useRef, useEffect } from 'react'
-import { Play, Pause, SkipBack, SkipForward, ChevronDown, AudioLines } from 'lucide-react'
+import { Play, Pause, SkipBack, SkipForward, ChevronDown, Music2 } from 'lucide-react'
 import { GlassButtonGroup, GlassButtonGroupItem } from '../components/liquid-glass'
 import {
   GlassPopover,
@@ -74,6 +75,8 @@ export function usePlayer() {
 }
 export function Player({ player, save }: { player: ReturnType<typeof usePlayer>; save: boolean }) {
   const { playing, audio, track, play, change, graph } = player
+  const [open, setOpen] = useState(false)
+  const pull = usePullDown(() => setOpen(false))
   const [now, setNow] = useState(audio.currentTime)
   const [total, duration] = useState(audio.duration || 0)
   useEffect(() => {
@@ -113,23 +116,34 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
     if (total > 0) audio.currentTime = Math.min(t, total)
   }
   return (
-    <GlassPopover from="bottom">
-      <GlassPopoverTrigger aria-label="展开音乐播放器" className="island">
-        <img className={playing && !save ? 'spin' : ''} src={track.cover} alt="" />
-        <span className="track-title">{track.title}</span>
-        {playing && !save ? (
-          <span className="eq">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <i key={n} />
-            ))}
-          </span>
-        ) : playing ? (
-          <AudioLines />
-        ) : (
-          <Play fill="currentColor" />
-        )}
+    <GlassPopover from="bottom" open={open} onOpenChange={setOpen}>
+      <GlassPopoverTrigger
+        data-glass-fill=""
+        aria-label="展开音乐播放器"
+        className="dock-item island"
+        title={track.title}
+      >
+        <span className="dock-icon">
+          {playing && !save ? (
+            <span className="eq">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <i key={n} />
+              ))}
+            </span>
+          ) : (
+            <Music2 />
+          )}
+          {playing ? '播放中' : '音乐'}
+        </span>
       </GlassPopoverTrigger>
-      <GlassPopoverContent side="top" align="start" over="edge" className="music-panel">
+      <GlassPopoverContent
+        {...pull}
+        side="top"
+        align="center"
+        over="edge"
+        sideOffset={18}
+        className="music-panel"
+      >
         <div className="album">
           <img className={playing && !save ? 'spin' : ''} src={track.cover} alt="" />
           <div>

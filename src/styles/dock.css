@@ -1,0 +1,349 @@
+/* Keep the dock centred even when the quotation and signature have different widths. */
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 22px;
+}
+footer .quote {
+  justify-self: start;
+  max-width: min(100%, 420px);
+  font-size: 14px;
+}
+.quote p {
+  text-wrap: balance;
+}
+.dock {
+  --glass-tint: #d4e9f7;
+  padding: 8px;
+  background: #d6e9f592;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 14px 38px #081b3140;
+}
+.dock nav {
+  display: flex;
+  gap: 8px;
+}
+.dock .dock-item {
+  width: 66px;
+  height: 62px;
+  padding: 0;
+  color: #122e47;
+  --glass-tint: #fff;
+  border: 1px solid #fff8;
+  transition:
+    scale 0.36s cubic-bezier(0.2, 1.55, 0.4, 1),
+    translate 0.36s cubic-bezier(0.2, 1.55, 0.4, 1);
+}
+.dock .dock-icon {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.dock .dock-icon svg,
+.dock .eq {
+  width: 22px;
+  height: 22px;
+  justify-content: center;
+  stroke-width: 2;
+}
+.dock .history {
+  --glass-tint: #d2faff;
+  background: #ddfaffc4;
+}
+.dock .island {
+  --glass-tint: #ffd6e1;
+  background: #ffe5ecc4;
+}
+.dock .starlight {
+  --glass-tint: #e5d9ff;
+  background: #f1e7ffc4;
+}
+.dock .vistas {
+  --glass-tint: #ffe9bc;
+  background: #fff1cdc4;
+}
+.dock .history svg {
+  color: #075474;
+}
+.dock .island :is(svg, .eq) {
+  color: #94264f;
+}
+.dock .starlight svg {
+  color: #603d9e;
+}
+.dock .vistas svg {
+  color: #934215;
+}
+.site:not([data-quality='save']) .dock-item:is(:focus-visible, :active) {
+  translate: 0 -6px;
+  scale: 1.12;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site:not([data-quality='save']) .dock-item:hover {
+    translate: 0 -11px;
+    scale: 1.19;
+    z-index: 1;
+  }
+  .site:not([data-quality='save'])
+    .dock-item:is(:has(+ .dock-item:hover), .dock-item:hover + .dock-item) {
+    translate: 0 -4px;
+    scale: 1.055;
+  }
+}
+.studio {
+  --glass-tint: #ecf6ff;
+  color: var(--ink);
+  padding: 22px 23px 26px;
+}
+.pane-heading,
+.wish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pane-heading .close {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.pane-heading h2 {
+  font-size: 20px;
+}
+.pane-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  display: grid;
+  gap: 16px;
+}
+.pane-body p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+  color: #284a60;
+}
+.pane-body p[role='alert'] {
+  color: #9c253f;
+}
+.scene-row b {
+  display: block;
+  margin: 0 0 7px 7px;
+  font-size: 13px;
+}
+.scene-row [role='radiogroup'],
+.scene-row [data-glass-host] {
+  width: 100%;
+  background: #16355218;
+}
+.scene-row button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 1px;
+  font-size: 13px;
+  color: #1c405a;
+}
+.wish-actions {
+  margin-top: 16px;
+}
+.wish-actions button {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  padding: 0 10px;
+  height: 46px;
+}
+.wish-actions .wish-submit {
+  background: #294a72;
+  color: white;
+}
+.wish-actions .danger {
+  background: #9b3144;
+  color: white;
+}
+.wish-actions .wish-submit:disabled {
+  opacity: 0.55;
+}
+.wish-sky,
+.preview-sky {
+  height: 110px;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  border-radius: 21px;
+  background: #19375d;
+}
+.preview-sky .landscape,
+.preview-sky .sunlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.preview-sky .landscape {
+  object-position: center 64%;
+}
+.preview-sky .drift {
+  position: absolute;
+  --fall-height: 110px;
+}
+.preview-sky span {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 24px;
+  background: #102643a8;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.wish-sky {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 118%, #fec9ac 0%, #8376ac 31%, #264778 70%, #122744);
+}
+.wish-sky svg {
+  width: 34px;
+  height: 34px;
+  color: #fff4ce;
+  filter: drop-shadow(0 0 13px #ffcf89);
+  transform: rotate(-12deg);
+}
+.wish-sky:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130px;
+  height: 2px;
+  transform-origin: left;
+  transform: rotate(-22deg);
+  background: linear-gradient(90deg, #ffe8bc, transparent);
+}
+@media (max-width: 1000px) {
+  footer {
+    gap: 12px;
+  }
+  footer .quote {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .dock .dock-item {
+    width: 58px;
+    height: 56px;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) {
+  footer {
+    display: flex;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  footer .quote {
+    max-width: 95%;
+    padding: 7px 16px;
+  }
+  .dock {
+    padding: 7px;
+  }
+  .dock .dock-item {
+    width: clamp(55px, 15.8vw, 66px);
+    height: clamp(55px, 15.8vw, 62px);
+  }
+  .dock nav {
+    gap: clamp(6px, 2.3vw, 11px);
+  }
+  .studio {
+    padding: 17px 14px 20px;
+  }
+}
+@media (max-width: 364px) {
+  .tools .install-native {
+    padding-left: 10px;
+    font-size: 12px;
+  }
+  .tools:has(.install-native) .city {
+    display: none;
+  }
+  .scene-row button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  footer {
+    gap: 6px;
+  }
+  .dock .dock-item {
+    width: 54px;
+    height: 52px;
+  }
+  .dock .dock-icon {
+    font-size: 10px;
+  }
+  .dock .dock-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  footer .quote {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  footer {
+    left: max(6px, env(safe-area-inset-left));
+    padding: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    display: block;
+  }
+  footer .dock nav {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dock {
+    padding: 6px;
+  }
+  .dock .dock-item {
+    width: 48px;
+    height: 48px;
+  }
+  .dock .dock-icon {
+    font-size: 10px;
+    gap: 1px;
+  }
+  .dock .dock-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .studio {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  .preview-sky,
+  .wish-sky {
+    display: none;
+  }
+  .pane-body {
+    gap: 6px;
+  }
+  .hero {
+    padding: 10px 0;
+  }
+  .hero .clock {
+    width: min(370px, 60vw);
+  }
+  .tools .install-native {
+    padding-left: 8px;
+  }
+  .tools .weather > span {
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}

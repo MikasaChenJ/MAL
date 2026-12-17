@@ -8,6 +8,10 @@ import {
   GlassButtonGroupText,
   GlassStyles,
 } from './components/liquid-glass'
+import { ScenerySettings } from './features/ScenerySettings'
+import { readScenery, resolveScenery, sceneryKey, type Preferences } from './services/scenery'
+import { Wish } from './features/Wish'
+import { toast } from './components/liquid-glass/glass-toast'
 import { Install, useInstall } from './features/Install'
 import { Scene } from './effects/Scene'
 import { useQuality } from './hooks/useQuality'
@@ -21,6 +25,8 @@ import '@fontsource-variable/manrope'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import './styles/site.css'
+import './styles/dock.css'
+import './styles/scenery.css'
 
 function App() {
   const [opening, show] = useState(() => {
@@ -34,7 +40,18 @@ function App() {
     city: CONFIG.app.defaultWeatherCity.name,
     info: '天气加载中',
   })
-  const [hour, setHour] = useState(new Date().getHours())
+  const [now, setNow] = useState(() => new Date())
+  const [prefs, setPrefs] = useState(readScenery)
+  const scene = resolveScenery(now, prefs)
+  const [wishing, wish] = useState(false)
+  function changeScene(next: Preferences) {
+    setPrefs(next)
+    try {
+      localStorage.setItem(sceneryKey, JSON.stringify(next))
+    } catch {
+      toast.info('风景设置仅在本次打开时生效')
+    }
+  }
   const [quote, setQuote] = useState({ text: CONFIG.footer.description, from: '' })
   const installer = useInstall()
   const player = usePlayer()
@@ -42,14 +59,14 @@ function App() {
   const save = quality === 'save'
   useEffect(() => {
     const refresh = () => {
-      setHour(new Date().getHours())
+      setNow(new Date())
       void loadWeather(setWeather)
     }
     refresh()
     const id = setInterval(refresh, 1800000)
-    const clock = setInterval(() => setHour(new Date().getHours()), 60000)
+    const clock = setInterval(() => setNow(new Date()), 60000)
     const onVisible = () => {
-      if (!document.hidden) setHour(new Date().getHours())
+      if (!document.hidden) setNow(new Date())
     }
     document.addEventListener('visibilitychange', onVisible)
     json(CONFIG.api.hitokoto)
@@ -85,9 +102,14 @@ function App() {
     } catch {}
   }
   return (
-    <div className="site" data-quality={quality}>
+    <div className="site" data-quality={quality} data-light={scene.light}>
       <GlassStyles />
-      <Scene quality={quality} weather={weather.info} hour={hour} opening={opening} />
+      <Scene
+        quality={quality}
+        weather={prefs.season === 'auto' ? weather.info : ''}
+        scene={scene}
+        opening={opening}
+      />
       {opening ? (
         <Opening enter={enter} play={() => void player.play(true)} low={save} />
       ) : (
@@ -115,15 +137,16 @@ function App() {
                   <RotateCcw />
                 </GlassButtonGroupItem>
               </GlassButtonGroup>
-              <Timeline save={save} />
-            </div>
-          </header>
-          <Clock save={save} />
-          <footer>
-            <div className="music">
-              <Player player={player} save={save} />
               <Install {...installer} />
             </div>
+          </header>
+          <Clock
+            save={save}
+            night={scene.light === 'night'}
+            wishing={wishing}
+            onWish={() => wish(true)}
+          />
+          <footer>
             <GlassCard
               className="quote rounded-[24px]"
               tint={0.58}
@@ -132,6 +155,19 @@ function App() {
             >
               <p>{quote.text}</p>
               {quote.from && <small>{quote.from}</small>}
+            </GlassCard>
+            <GlassCard
+              className="dock rounded-full"
+              tint={0.69}
+              blur={14}
+              optics={{ borderAlpha: 0.65, borderColor: '#ffffff', borderWidth: 1.2, refraction: 1.25 }}
+            >
+              <nav aria-label="快捷操作">
+                <Timeline save={save} />
+                <Player player={player} save={save} />
+                <Wish open={wishing} set={wish} />
+                <ScenerySettings save={save} prefs={prefs} change={changeScene} scene={scene} />
+              </nav>
             </GlassCard>
             <div className="signature">
               <div title={CONFIG.footer.description}>{CONFIG.footer.copyright}</div>

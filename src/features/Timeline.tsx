@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { usePullDown } from '../hooks/useSwipe'
+import { useState } from 'react'
 import { ArrowUpRight, History, X } from 'lucide-react'
 import {
   GlassDialog,
@@ -22,36 +23,16 @@ const sorted = [...GALLERY_CONFIG].sort((a, b) => b.date.localeCompare(a.date))
 const years = [...new Set(sorted.map((i) => i.date.slice(0, 4)))]
 export function Timeline({ save }: { save: boolean }) {
   const [open, set] = useState(false)
-  const y = useRef<number | null>(null)
+  const pull = usePullDown(() => set(false))
   return (
     <GlassDialog open={open} onOpenChange={set}>
-      <GlassDialogTrigger
-        aria-label="回忆时间线"
-        size="lg"
-        iconPosition="start"
-        icon={<History />}
-        tint={0.55}
-        className="history"
-      >
-        回忆时间线
+      <GlassDialogTrigger aria-label="回忆时间线" tint={0.46} className="dock-item history">
+        <span className="dock-icon">
+          <History />
+          回忆
+        </span>
       </GlassDialogTrigger>
-      <GlassDialogContent
-        className="timeline"
-        tint={0.83}
-        blur={18}
-        onTouchStart={(e) => {
-          y.current = e.touches[0].clientY
-        }}
-        onTouchEnd={(e) => {
-          if (
-            y.current !== null &&
-            e.changedTouches[0].clientY - y.current > 80 &&
-            e.currentTarget.scrollTop < 8
-          )
-            set(false)
-          y.current = null
-        }}
-      >
+      <GlassDialogContent className="timeline" tint={0.83} blur={18} {...pull}>
         <div className="timeline-heading">
           <GlassDialogTitle>回忆时间线</GlassDialogTitle>
           <GlassDialogClose aria-label="关闭回忆时间线" className="close">
@@ -61,15 +42,7 @@ export function Timeline({ save }: { save: boolean }) {
         <GlassDialogDescription>
           每一年的特别页面都会留在这里。选择一个日期，重新打开当时的故事。
         </GlassDialogDescription>
-        <div
-          className="stories"
-          onTouchStart={(e) => {
-            if (e.currentTarget.scrollTop > 0) {
-              y.current = null
-              e.stopPropagation()
-            }
-          }}
-        >
+        <div className="stories">
           {!years.length && <p>回忆时间线还没有内容。</p>}
           <GlassAccordion className="year-list">
             <GlassAccordionList>

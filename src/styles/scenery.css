@@ -1,0 +1,284 @@
+/* Sky and foliage use the same original illustration, with separate light and particle layers. */
+.scenery,
+.clock {
+  touch-action: pan-y pinch-zoom;
+}
+.spring .landscape {
+  filter: saturate(1.08) hue-rotate(-5deg);
+}
+.autumn .landscape {
+  filter: sepia(0.26) saturate(1.22) hue-rotate(-14deg);
+}
+.winter .landscape {
+  filter: saturate(0.76) brightness(1.06);
+}
+.dawn .landscape {
+  filter: sepia(0.22) saturate(1.2) hue-rotate(-16deg);
+}
+.dawn .sunlight {
+  background:
+    radial-gradient(ellipse at 36% 47%, #fffbd57d 0%, #ffd29e67 17%, transparent 40%),
+    linear-gradient(#947cc496, #fdad968c 49%, #ffcf844a 72%, transparent);
+  opacity: 0.8;
+}
+.sunset .landscape {
+  filter: sepia(0.4) saturate(1.25) brightness(0.88);
+}
+.sunset .sunlight {
+  background:
+    radial-gradient(ellipse at 42% 53%, #fff1a69c, transparent 27%),
+    linear-gradient(#4e397ea3, #ff806485 40%, #ff971682 62%, #522b623a);
+  opacity: 0.72;
+}
+.night .landscape {
+  filter: brightness(0.68) saturate(0.96) hue-rotate(19deg);
+}
+.night .sunlight {
+  background:
+    radial-gradient(ellipse at 21% 24%, #6383d143, transparent 40%),
+    linear-gradient(#061337fa, #172451aa 32%, #493e8029 58%, #1121426b 88%);
+  opacity: 1;
+}
+.site[data-light='night'] .clock {
+  --glass-tint: #142b4c;
+  --ink: #f1f6ff;
+  background: #172e50ca;
+}
+.site[data-light='night'] .names i {
+  color: #c1d3ea;
+}
+.site[data-light='night'] .since svg {
+  color: #ffafbe;
+}
+.site[data-light='night'] .unit + .unit:before {
+  background: #eff7ff38;
+}
+.site[data-light='night'] .mode-tabs {
+  background: #dceafa2b;
+}
+.site[data-light='night'] .mode-tabs button:has([data-glass-highlight]),
+.site[data-light='night'] .clock .back {
+  color: #183553;
+}
+.site[data-light='night'] .clock .back {
+  --glass-tint: #daeaff;
+}
+.site[data-light='night'] .clock .person {
+  --glass-tint: #203047;
+}
+.site[data-light='night'] .dock {
+  --glass-tint: #647b9c;
+  background: #7185a390;
+}
+.site[data-light='night'] .clock .person:hover {
+  color: white;
+}
+.site[data-light='sunset'] .clock {
+  --glass-tint: #fff0df;
+}
+.site[data-light='dawn'] .clock {
+  --glass-tint: #fdeefd;
+}
+.stars,
+.wish-sky:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.3px 1.3px at 36px 25px, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 78px 88px, #fffafa, transparent),
+    radial-gradient(1px 1px at 43px 68px, #fffaed, transparent),
+    radial-gradient(1px 1px at 12px 14px, #e7f9ff, transparent);
+  background-size:
+    131px 83px,
+    223px 181px,
+    107px 99px,
+    153px 139px;
+  mask-image: linear-gradient(black 16%, #0009 42%, transparent 68%);
+}
+.wish-sky:after {
+  mask-image: none;
+}
+.drift i {
+  position: absolute;
+  top: -24px;
+  width: 5px;
+  height: 5px;
+  border-radius: 100%;
+  background: #fff;
+  box-shadow: 0 0 7px #ffffffa6;
+  animation: fall linear infinite;
+}
+.drift.rain i {
+  height: 26px;
+  width: 1.5px;
+  rotate: 7deg;
+  background: linear-gradient(transparent, #fff);
+  box-shadow: 0 1px 3px #fff4;
+}
+.drift.spring i {
+  width: 10px;
+  height: 15px;
+  background: linear-gradient(125deg, #fff2f6, #ff8fae 86%);
+  clip-path: polygon(52% 13%, 75% 0, 99% 0, 100% 66%, 55% 100%, 0 70%, 0 0, 30% 0);
+  border-radius: 46% 54% 10% 90%;
+  animation-name: flutter;
+}
+.drift.autumn i {
+  width: 18px;
+  height: 20px;
+  border-radius: 0;
+  background: linear-gradient(116deg, #ffc555, #c94418);
+  clip-path: polygon(
+    50% 0,
+    63% 31%,
+    84% 17%,
+    75% 49%,
+    100% 44%,
+    83% 63%,
+    94% 68%,
+    54% 82%,
+    51% 100%,
+    46% 100%,
+    47% 82%,
+    8% 69%,
+    18% 61%,
+    0 43%,
+    26% 49%,
+    18% 18%,
+    40% 32%
+  );
+  animation-name: flutter;
+}
+.drift.summer i {
+  background: #fdffad;
+  box-shadow:
+    0 0 5px 2px #fcff70,
+    0 0 15px 5px #e2ff5b8a;
+  animation: float-light ease-in-out infinite alternate;
+}
+@keyframes fall {
+  from {
+    transform: translate(5vw, 0);
+  }
+  to {
+    transform: translate(-9vw, calc(var(--fall-height, 100dvh) + 50px));
+  }
+}
+@keyframes flutter {
+  0% {
+    transform: translate(1vw, 0) rotate(0);
+  }
+  28% {
+    transform: translate(-6vw, calc(var(--fall-height, 100dvh) * 0.3)) rotate(150deg) rotateY(60deg);
+  }
+  66% {
+    transform: translate(4vw, calc(var(--fall-height, 100dvh) * 0.71)) rotate(250deg) rotateY(120deg);
+  }
+  100% {
+    transform: translate(-3vw, calc(var(--fall-height, 100dvh) + 50px)) rotate(410deg) rotateY(180deg);
+  }
+}
+@keyframes float-light {
+  0% {
+    transform: translate(-20px, 20px);
+    opacity: 0.04;
+  }
+  35% {
+    transform: translate(13px, -12px);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(35px, -23px);
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate(28px, -45px);
+    opacity: 0.84;
+  }
+}
+.meteor-field {
+  position: absolute;
+  left: 1%;
+  width: 37%;
+  top: 16%;
+  pointer-events: none;
+}
+.meteor {
+  position: absolute;
+  animation: shoot 9s ease-out forwards;
+}
+.meteor:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(108px, 23vw, 300px);
+  height: 2px;
+  background: linear-gradient(90deg, #fffde5, #ffcc85a8, transparent);
+  transform-origin: left;
+  rotate: -26deg;
+  filter: drop-shadow(0 0 6px #ffe8b8);
+  animation: tail 2.7s ease-out forwards;
+}
+.meteor .shooting-star {
+  pointer-events: auto;
+  color: #fff4c3;
+  --glass-tint: #305485;
+  background: #344f7c8c;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  box-shadow:
+    0 0 24px #ffd69a80,
+    inset 0 1px 1px #fff9;
+}
+.meteor .shooting-star svg {
+  width: 23px;
+  height: 23px;
+  filter: drop-shadow(0 0 6px #ffcd7a);
+}
+@keyframes shoot {
+  0% {
+    transform: translate(27vw, -13vw) scale(0.36);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  19%,
+  90% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.62);
+    opacity: 0;
+  }
+}
+@keyframes tail {
+  0%,
+  38% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.1 1;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) {
+  .meteor-field {
+    width: 64%;
+    left: 40%;
+    top: auto;
+    bottom: 14%;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .meteor-field {
+    left: 9%;
+    width: 9%;
+    bottom: 50%;
+    top: auto;
+  }
+}

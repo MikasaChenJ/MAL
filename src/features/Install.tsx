@@ -1,3 +1,4 @@
+import { usePullDown } from '../hooks/useSwipe'
 import { useEffect, useState } from 'react'
 import { Download, Share, PlusSquare, Check, X } from 'lucide-react'
 import { GlassActionButton } from '../components/liquid-glass'
@@ -77,6 +78,8 @@ export function useInstall() {
 }
 
 export function Install({ route, install }: ReturnType<typeof useInstall>) {
+  const [open, setOpen] = useState(false)
+  const pull = usePullDown(() => setOpen(false))
   if (route === 'hidden') return null
   if (route === 'native')
     return (
@@ -92,7 +95,7 @@ export function Install({ route, install }: ReturnType<typeof useInstall>) {
       </GlassActionButton>
     )
   return (
-    <GlassDialog>
+    <GlassDialog open={open} onOpenChange={setOpen}>
       <GlassDialogTrigger
         aria-label="添加到主屏幕"
         className="install-guide"
@@ -102,7 +105,7 @@ export function Install({ route, install }: ReturnType<typeof useInstall>) {
       >
         添加到主屏幕
       </GlassDialogTrigger>
-      <GlassDialogContent className="install-sheet" tint={0.85} blur={16}>
+      <GlassDialogContent {...pull} className="install-sheet" tint={0.85} blur={16}>
         <div className="install-heading">
           <img src="./image/pwa-v2/apple-touch-icon.png" alt="" />
           <div>

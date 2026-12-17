@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Quality } from '../hooks/useQuality'
 import { gatherPage } from '../components/liquid-glass/glass-gather'
+import type { Scenery } from '../services/scenery'
 import { CONFIG } from '../config/site'
 
 export function burst(kind: string, x = innerWidth / 2, y = innerHeight * 0.45) {
@@ -8,12 +9,12 @@ export function burst(kind: string, x = innerWidth / 2, y = innerHeight * 0.45) 
 }
 export function Scene({
   weather,
-  hour,
+  scene,
   quality,
   opening,
 }: {
   weather: string
-  hour: number
+  scene: Scenery
   quality: Quality
   opening: boolean
 }) {
@@ -21,7 +22,7 @@ export function Scene({
   const particles = useRef<HTMLCanvasElement>(null)
   const save = quality === 'save'
   const high = quality === 'high'
-  const light = hour < 6 || hour >= 19 ? 'night' : hour >= 17 ? 'sunset' : 'day'
+  const { light, season } = scene
   const sky = weather.includes('雪')
     ? 'snow'
     : /雨|雷/.test(weather)
@@ -118,8 +119,21 @@ export function Scene({
           innerHeight * (0.5 + Math.max(-0.5, Math.min(0.5, (e.beta - 40) / 60))),
         )
     }
+    let down: { x: number; y: number } | null = null
+    function remember(e: PointerEvent) {
+      down =
+        e.isPrimary && e.target instanceof Element && e.target.closest('.scenery')
+          ? { x: e.clientX, y: e.clientY }
+          : null
+    }
     function tap(e: PointerEvent) {
-      if (!(e.target instanceof Element) || !e.target.closest('.scenery')) return
+      if (
+        !(e.target instanceof Element) ||
+        !e.target.closest('.scenery') ||
+        !down ||
+        Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12
+      )
+        return
       pointer(e)
       if (!e.isPrimary || e.button !== 0) return
       const double =
@@ -133,41 +147,57 @@ export function Scene({
       } else previous = e
     }
     window.addEventListener('pointermove', pointer)
-    window.addEventListener('pointerdown', tap)
+    window.addEventListener('pointerdown', remember)
+    window.addEventListener('pointerup', tap)
     window.addEventListener('deviceorientation', tilt)
     return () => {
       stopRipple?.()
       window.removeEventListener('pointermove', pointer)
-      window.removeEventListener('pointerdown', tap)
+      window.removeEventListener('pointerdown', remember)
+      window.removeEventListener('pointerup', tap)
       window.removeEventListener('deviceorientation', tilt)
     }
   }, [save, opening])
   return (
     <>
-      <div className={'scenery ' + light + ' ' + sky + (opening ? ' hazy' : '')} ref={view}>
+      <div
+        className={'scenery ' + light + ' ' + season + ' ' + sky + (opening ? ' hazy' : '')}
+        ref={view}
+      >
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcSet={CONFIG.backgrounds.mobile} />
           <img className="landscape" src={CONFIG.backgrounds.desktop} alt="" draggable={false} />
         </picture>
         <div className="sunlight" />
-        {!save && !opening && (sky === 'snow' || sky === 'rain' || light === 'night') && (
-          <div className="atmosphere" aria-hidden>
-            {Array.from({ length: high ? 50 : 19 }, (_, i) => (
-              <i
-                key={i}
-                style={{
-                  left: ((i * 37.77) % 100) + '%',
-                  top: ((i * 13.41) % 100) + '%',
-                  animationDelay: -i * 0.62 + 's',
-                  animationDuration: (sky === 'rain' ? 1 : 5) + (i % 4) + 's',
-                  opacity: 0.25 + (i % 6) * 0.09,
-                }}
-              />
-            ))}
-          </div>
+        {light === 'night' && <div className="stars" aria-hidden="true" />}
+        {!save && !opening && (
+          <Drift kind={sky === 'snow' || sky === 'rain' ? sky : season} high={high} />
         )}
       </div>
       <canvas ref={particles} aria-hidden className="particles" />
     </>
+  )
+}
+
+export function Drift({ kind, high }: { kind: Scenery['season'] | 'rain' | 'snow'; high: boolean }) {
+  const fast = kind === 'rain'
+  const count = fast ? 48 : kind === 'winter' || kind === 'snow' ? 36 : 18
+  const duration = fast ? 1.3 : kind === 'summer' ? 5 : 12
+  return (
+    <div className={'drift ' + kind} aria-hidden="true" key={kind}>
+      {Array.from({ length: high ? count : Math.ceil(count * 0.65) }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: ((i * 37.777 + 5) % 100) + '%',
+            top: kind === 'summer' ? ((i * 19.15) % 38) + 58 + '%' : undefined,
+            animationDelay: -i * 2.371 + 's',
+            animationDuration: duration * (1 + (i % 7) / 10) + 's',
+            opacity: 0.45 + (i % 5) / 10,
+            scale: 0.55 + (i % 4) / 4,
+          }}
+        />
+      ))}
+    </div>
   )
 }
