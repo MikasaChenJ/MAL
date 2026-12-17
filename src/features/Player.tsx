@@ -1,6 +1,7 @@
+import { DockIcon } from './Dock'
 import { usePullDown } from '../hooks/useSwipe'
 import { useState, useRef, useEffect } from 'react'
-import { Play, Pause, SkipBack, SkipForward, ChevronDown, Music2 } from 'lucide-react'
+import { Play, Pause, SkipBack, SkipForward, ChevronDown } from 'lucide-react'
 import { GlassButtonGroup, GlassButtonGroupItem } from '../components/liquid-glass'
 import {
   GlassPopover,
@@ -118,23 +119,19 @@ export function Player({ player, save }: { player: ReturnType<typeof usePlayer>;
   return (
     <GlassPopover from="bottom" open={open} onOpenChange={setOpen}>
       <GlassPopoverTrigger
-        data-glass-fill=""
-        aria-label="展开音乐播放器"
+        aria-label={playing ? '音乐播放中 · ' + track.title : '音乐播放器'}
         className="dock-item island"
-        title={track.title}
+        data-glass-item=""
       >
-        <span className="dock-icon">
-          {playing && !save ? (
-            <span className="eq">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <i key={n} />
-              ))}
-            </span>
-          ) : (
-            <Music2 />
-          )}
-          {playing ? '播放中' : '音乐'}
-        </span>
+        {playing ? (
+          <span className="eq dock-icon" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <i key={n} />
+            ))}
+          </span>
+        ) : (
+          <DockIcon name="music" />
+        )}
       </GlassPopoverTrigger>
       <GlassPopoverContent
         {...pull}

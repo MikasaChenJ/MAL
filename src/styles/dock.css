@@ -13,87 +13,180 @@ footer .quote {
   text-wrap: balance;
 }
 .dock {
-  --glass-tint: #d4e9f7;
-  padding: 8px;
-  background: #d6e9f592;
+  --glass-tint: #f0f8fc;
+  --dock-ink: #132e43;
+  --step: 72px;
+  --height: 54px;
+  --hint-bg: #102339ee;
+  --hint-ink: #fff;
+  padding: 6px;
+  background: #edf8ffe0;
+  border: 1px solid #fffa;
   box-shadow:
-    inset 0 1px #fff9,
-    0 14px 38px #081b3140;
+    inset 0 1px #fff8,
+    0 12px 35px #09162938;
+}
+.site[data-light='night'] .dock {
+  --glass-tint: #142841;
+  --dock-ink: #f6faff;
+  --hint-bg: #eff6fff5;
+  --hint-ink: #17293c;
+  background: #0f223cd6;
 }
 .dock nav {
+  position: relative;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 .dock .dock-item {
-  width: 66px;
-  height: 62px;
+  position: relative;
+  width: var(--step);
+  height: var(--height);
+  border-radius: 999px;
   padding: 0;
-  color: #122e47;
-  --glass-tint: #fff;
-  border: 1px solid #fff8;
-  transition:
-    scale 0.36s cubic-bezier(0.2, 1.55, 0.4, 1),
-    translate 0.36s cubic-bezier(0.2, 1.55, 0.4, 1);
-}
-.dock .dock-icon {
+  background: transparent;
+  border: 0;
+  color: var(--dock-ink);
   display: grid;
-  justify-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
+  place-items: center;
+  outline-offset: 0;
+  -webkit-tap-highlight-color: transparent;
 }
-.dock .dock-icon svg,
+.dock .island > canvas {
+  opacity: 0;
+}
+.dock .island[data-glass-morphing] > canvas {
+  opacity: 1;
+}
+.dock .dock-item .dock-icon {
+  pointer-events: none;
+  width: 26px;
+  height: 26px;
+  transition: transform 0.37s cubic-bezier(0.22, 1.65, 0.38, 1);
+}
 .dock .eq {
-  width: 22px;
-  height: 22px;
   justify-content: center;
-  stroke-width: 2;
+  gap: 2.5px;
 }
-.dock .history {
-  --glass-tint: #d2faff;
-  background: #ddfaffc4;
+.dock .eq i {
+  width: 2.5px;
 }
-.dock .island {
-  --glass-tint: #ffd6e1;
-  background: #ffe5ecc4;
+.dock .eq i:nth-child(odd) {
+  transform: scaleY(0.52);
 }
-.dock .starlight {
-  --glass-tint: #e5d9ff;
-  background: #f1e7ffc4;
+.dock .eq i:first-child,
+.dock .eq i:last-child {
+  transform: scaleY(0.32);
 }
-.dock .vistas {
-  --glass-tint: #ffe9bc;
-  background: #fff1cdc4;
+.dock-spot {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: var(--step);
+  height: var(--height);
+  translate: calc(var(--slot) * 100%) 0;
+  transition: translate 0.4s cubic-bezier(0.22, 1.28, 0.32, 1);
 }
-.dock .history svg {
-  color: #075474;
+.dock .dock-lens {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  --glass-tint: #f8fcff;
+  background: #ffffffa8;
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    0 2px 6px #0d2c470f;
+  opacity: 0;
+  scale: 0.76;
+  transition:
+    opacity 0.16s,
+    scale 0.34s cubic-bezier(0.18, 1.55, 0.4, 1);
 }
-.dock .island :is(svg, .eq) {
-  color: #94264f;
+.site[data-light='night'] .dock-lens {
+  --glass-tint: #385370;
+  background: #7995b45c;
 }
-.dock .starlight svg {
-  color: #603d9e;
+.dock nav:is([data-pointing], :has(.dock-item[aria-expanded='true'])) .dock-lens {
+  opacity: 1;
+  scale: 1;
 }
-.dock .vistas svg {
-  color: #934215;
-}
-.site:not([data-quality='save']) .dock-item:is(:focus-visible, :active) {
-  translate: 0 -6px;
-  scale: 1.12;
+.dock .dock-hint {
+  position: absolute;
+  bottom: calc(100% + 13px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 13px;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: var(--hint-ink);
+  background: var(--hint-bg);
+  box-shadow: 0 4px 16px #101d3938;
+  border: 1px solid #ffffff52;
+  font:
+    600 12px/1.4 'Manrope Variable',
+    sans-serif;
+  letter-spacing: 0.03em;
 }
 @media (hover: hover) and (pointer: fine) {
-  .site:not([data-quality='save']) .dock-item:hover {
-    translate: 0 -11px;
-    scale: 1.19;
-    z-index: 1;
-  }
-  .site:not([data-quality='save'])
-    .dock-item:is(:has(+ .dock-item:hover), .dock-item:hover + .dock-item) {
-    translate: 0 -4px;
-    scale: 1.055;
+  .site:not([data-quality='save']) .dock-item:hover .dock-icon {
+    transform: translateY(-2px) scale(1.16);
   }
 }
+.site:not([data-quality='save']) .dock .dock-item:active .dock-icon {
+  transform: scale(0.87);
+}
+.site[data-quality='save'] .dock-spot,
+.site[data-quality='save'] .dock .dock-lens {
+  transition: none;
+}
+@media (max-width: 1000px) {
+  .dock {
+    --step: 62px;
+    --height: 50px;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) {
+  .dock {
+    --step: clamp(60px, 17vw, 71px);
+    --height: 50px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  .dock {
+    --height: 45px;
+    padding: 5px;
+  }
+  .dock .dock-item .dock-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .dock {
+    --height: 49px;
+    --step: 46px;
+    padding: 5px;
+  }
+  .dock nav {
+    flex-direction: column;
+  }
+  .dock-spot {
+    translate: 0 calc(var(--slot) * 100%);
+  }
+  .dock .dock-item .dock-icon {
+    width: 23px;
+    height: 23px;
+  }
+  .dock .dock-hint {
+    bottom: 50%;
+    left: calc(100% + 12px);
+    transform: translateY(50%);
+  }
+}
+
 .studio {
   --glass-tint: #ecf6ff;
   color: var(--ink);
@@ -234,10 +327,6 @@ footer .quote {
     padding: 10px 14px;
     font-size: 13px;
   }
-  .dock .dock-item {
-    width: 58px;
-    height: 56px;
-  }
 }
 @media (max-width: 780px), (max-aspect-ratio: 4/5) {
   footer {
@@ -249,15 +338,11 @@ footer .quote {
     max-width: 95%;
     padding: 7px 16px;
   }
-  .dock {
-    padding: 7px;
+  .site:not([data-quality='save']) footer .quote {
+    transition: opacity 0.14s;
   }
-  .dock .dock-item {
-    width: clamp(55px, 15.8vw, 66px);
-    height: clamp(55px, 15.8vw, 62px);
-  }
-  .dock nav {
-    gap: clamp(6px, 2.3vw, 11px);
+  footer:has(.dock-hint) .quote {
+    opacity: 0;
   }
   .studio {
     padding: 17px 14px 20px;
@@ -279,17 +364,6 @@ footer .quote {
   footer {
     gap: 6px;
   }
-  .dock .dock-item {
-    width: 54px;
-    height: 52px;
-  }
-  .dock .dock-icon {
-    font-size: 10px;
-  }
-  .dock .dock-icon svg {
-    width: 19px;
-    height: 19px;
-  }
   footer .quote {
     font-size: 12px;
     padding: 6px 12px;
@@ -301,25 +375,6 @@ footer .quote {
     padding: 0;
     bottom: max(10px, env(safe-area-inset-bottom));
     display: block;
-  }
-  footer .dock nav {
-    flex-direction: column;
-    gap: 5px;
-  }
-  .dock {
-    padding: 6px;
-  }
-  .dock .dock-item {
-    width: 48px;
-    height: 48px;
-  }
-  .dock .dock-icon {
-    font-size: 10px;
-    gap: 1px;
-  }
-  .dock .dock-icon svg {
-    width: 18px;
-    height: 18px;
   }
   .studio {
     padding-block: 12px;

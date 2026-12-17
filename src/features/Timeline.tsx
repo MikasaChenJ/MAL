@@ -1,6 +1,7 @@
+import { DockIcon } from './Dock'
 import { usePullDown } from '../hooks/useSwipe'
 import { useState } from 'react'
-import { ArrowUpRight, History, X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import {
   GlassDialog,
   GlassDialogContent,
@@ -26,11 +27,10 @@ export function Timeline({ save }: { save: boolean }) {
   const pull = usePullDown(() => set(false))
   return (
     <GlassDialog open={open} onOpenChange={set}>
-      <GlassDialogTrigger aria-label="回忆时间线" tint={0.46} className="dock-item history">
-        <span className="dock-icon">
-          <History />
-          回忆
-        </span>
+      <GlassDialogTrigger asChild>
+        <button type="button" className="dock-item history" aria-label="回忆时间线" data-glass-item="">
+          <DockIcon name="memories" />
+        </button>
       </GlassDialogTrigger>
       <GlassDialogContent className="timeline" tint={0.83} blur={18} {...pull}>
         <div className="timeline-heading">

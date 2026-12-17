@@ -66,10 +66,6 @@
 .site[data-light='night'] .clock .person {
   --glass-tint: #203047;
 }
-.site[data-light='night'] .dock {
-  --glass-tint: #647b9c;
-  background: #7185a390;
-}
 .site[data-light='night'] .clock .person:hover {
   color: white;
 }

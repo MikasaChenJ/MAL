@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">MAL Memory Ribbon</title>
-  <desc id="desc">A continuous ribbon forming an abstract M and L.</desc>
+  <desc id="desc">A single ribbon folded into an M with an L at its end.</desc>
   <path
-    d="M108 352V194c0-30 36-43 55-20l72 88c11 14 31 14 42-1l61-87c18-25 57-12 57 19v159h55"
+    d="M86 361V186C86 147 127 137 149 165L209 243C227 267 248 267 266 243L326 165C348 137 389 147 389 186V327C389 349 401 361 423 361H450"
     fill="none"
     stroke="#111318"
-    stroke-width="48"
+    stroke-width="46"
     stroke-linecap="round"
     stroke-linejoin="round"/>
 </svg>

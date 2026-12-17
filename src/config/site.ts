@@ -37,7 +37,7 @@ export const CONFIG = {
       {
         title: 'One Last Kiss',
         artist: '宇多田光',
-        cover: 'image/icon-512.png?v=2',
+        cover: 'image/pwa-v2/icon-512.png',
         src: 'music/onelastkiss.mp3',
       },
     ],

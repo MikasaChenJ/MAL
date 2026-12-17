@@ -8,6 +8,7 @@ import {
   GlassButtonGroupText,
   GlassStyles,
 } from './components/liquid-glass'
+import { Dock } from './features/Dock'
 import { ScenerySettings } from './features/ScenerySettings'
 import { readScenery, resolveScenery, sceneryKey, type Preferences } from './services/scenery'
 import { Wish } from './features/Wish'
@@ -156,19 +157,12 @@ function App() {
               <p>{quote.text}</p>
               {quote.from && <small>{quote.from}</small>}
             </GlassCard>
-            <GlassCard
-              className="dock rounded-full"
-              tint={0.69}
-              blur={14}
-              optics={{ borderAlpha: 0.65, borderColor: '#ffffff', borderWidth: 1.2, refraction: 1.25 }}
-            >
-              <nav aria-label="快捷操作">
-                <Timeline save={save} />
-                <Player player={player} save={save} />
-                <Wish open={wishing} set={wish} />
-                <ScenerySettings save={save} prefs={prefs} change={changeScene} scene={scene} />
-              </nav>
-            </GlassCard>
+            <Dock save={save} night={scene.light === 'night'}>
+              <Timeline save={save} />
+              <Player player={player} save={save} />
+              <Wish open={wishing} set={wish} />
+              <ScenerySettings save={save} prefs={prefs} change={changeScene} scene={scene} />
+            </Dock>
             <div className="signature">
               <div title={CONFIG.footer.description}>{CONFIG.footer.copyright}</div>
             </div>

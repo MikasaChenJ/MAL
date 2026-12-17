@@ -1,7 +1,8 @@
+import { DockIcon } from './Dock'
 import { useState } from 'react'
 import { CONFIG } from '../config/site'
 import { Drift } from '../effects/Scene'
-import { Sunset, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { GlassTabs } from '../components/liquid-glass'
 import {
   GlassDialog,
@@ -35,11 +36,10 @@ export function ScenerySettings({
   const pull = usePullDown(() => set(false))
   return (
     <GlassDialog open={open} onOpenChange={set}>
-      <GlassDialogTrigger className="dock-item vistas" aria-label="风景" tint={0.46}>
-        <span className="dock-icon">
-          <Sunset />
-          风景
-        </span>
+      <GlassDialogTrigger asChild>
+        <button type="button" className="dock-item vistas" aria-label="风景" data-glass-item="">
+          <DockIcon name="view" />
+        </button>
       </GlassDialogTrigger>
       <GlassDialogContent {...pull} className="studio" tint={0.87} blur={16}>
         <div className="pane-heading">

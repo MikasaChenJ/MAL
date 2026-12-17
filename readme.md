@@ -134,9 +134,9 @@ const GALLERY_CONFIG = [
 
 ## 品牌资源
 
-- `image/mal-mark.svg`：透明单色 Logo 母版。
-- `image/mal-app-icon.svg`：普通应用图标母版。
-- `image/mal-maskable.svg`：Maskable 图标母版。
+- `image/mal-mark.svg`：页头和开场使用的单色丝带，也是 `scripts/icons.mjs` 生成各尺寸图标的母版。
+- `image/mal-app-icon.svg`：旧版普通应用图标母版。
+- `image/mal-maskable.svg`：旧版 Maskable 图标母版。
 - `image/logo-legacy.png`：旧 Logo 备份。
 
 PNG 图标用于 favicon、Apple Touch Icon、PWA 和播放器封面。
@@ -157,6 +157,12 @@ GitHub Pages 从 `main` 根目录发布。修改主站时编辑 `src/`、`script
 - [Three.js](https://threejs.org/) 与 [GSAP](https://gsap.com/)：2025 归档页动画。
 
 ## 近期更新
+
+### 2026-12 · 2.1.1 丝带与光影
+
+- 将回忆、音乐、许愿、风景收进同一块玻璃底座。四个单色图标随昼夜切换深浅，播放时音符变成五条音频柱，精简模式下保持静止。
+- 鼠标悬停、键盘聚焦或手机长按可查看入口名称。长按松手只收起提示，轻点打开面板。手机横屏时透镜沿侧栏上下滑动。
+- 调整页头与开场的 ML 丝带曲线，用同一条路径生成深蓝底白色丝带的主屏幕图标、网站图标和播放器封面。
 
 ### 2026-12 · 2.1.0 四季与流星
 

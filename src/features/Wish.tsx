@@ -1,3 +1,4 @@
+import { DockIcon } from './Dock'
 import { useState } from 'react'
 import { Star, Sparkles, X } from 'lucide-react'
 import { GlassButton } from '../components/liquid-glass'
@@ -97,11 +98,10 @@ export function Wish({ open, set }: { open: boolean; set: (v: boolean) => void }
   const pull = usePullDown(close)
   return (
     <GlassDialog open={open} onOpenChange={set}>
-      <GlassDialogTrigger className="dock-item starlight" aria-label="流星许愿" tint={0.46}>
-        <span className="dock-icon">
-          <Sparkles />
-          许愿
-        </span>
+      <GlassDialogTrigger asChild>
+        <button type="button" className="dock-item starlight" aria-label="流星许愿" data-glass-item="">
+          <DockIcon name="wish" />
+        </button>
       </GlassDialogTrigger>
       <GlassDialogContent className="studio wishes" tint={0.87} blur={16} {...pull}>
         <div className="pane-heading">
